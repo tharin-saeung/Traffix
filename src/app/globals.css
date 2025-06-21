@@ -8,8 +8,45 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-sarabun);
   --font-mono: var(--font-jetbrains-mono);
+  --font-jersey: var(--font-jersey);
+}
+
+/* Make Sarabun the main font throughout the app with increased base font size */
+body, button, input, select, textarea {
+  font-family: 'Sarabun', sans-serif !important;
+  font-size: 16px; /* Increased base font size */
+}
+
+/* Increase font sizes for better readability */
+
+h2 {
+  font-size: 1.375rem !important; /* ~22px */
+}
+
+h3, h4 {
+  font-size: 1.25rem !important; /* ~20px */
+}
+
+.text-xl {
+  font-size: 1.375rem !important; /* ~22px */
+}
+
+.text-lg {
+  font-size: 1.25rem !important; /* ~20px */
+}
+
+.text-base, .text-md {
+  font-size: 1.125rem !important; /* ~18px */
+}
+
+.text-sm {
+  font-size: 1rem !important; /* ~16px */
+}
+
+.text-xs {
+  font-size: 0.875rem !important; /* ~14px */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -48,4 +85,10 @@ body {
   html {
     zoom: normal !important;
   }
+}
+
+/* Jersey font utility for app name and special headings */
+.font-jersey {
+  font-family: 'Jersey 15', sans-serif !important;
+  letter-spacing: 0.03em;
 }

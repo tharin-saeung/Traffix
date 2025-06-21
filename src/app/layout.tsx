@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Sarabun, Noto_Sans_Thai, Jersey_15 } from "next/font/google";
 import "./globals.css";
+import { LanguageProvider } from "./context/LanguageContext";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -14,9 +15,30 @@ const jetBrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const sarabun = Sarabun({
+  variable: "--font-sarabun",
+  subsets: ["thai", "latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
+});
+
+const notoSansThai = Noto_Sans_Thai({
+  variable: "--font-noto-sans-thai",
+  subsets: ["thai", "latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
+});
+
+const jersey = Jersey_15({
+  variable: "--font-jersey",
+  subsets: ["latin"],
+  weight: ["400"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Bangkok Traffix - Traffic Management Dashboard",
-  description: "Real-time traffic monitoring and management system for Bangkok",
+  title: "BKK TRAFFIX",
+  description: "ระบบติดตามและจัดการการจราจรแบบเรียลไทม์สำหรับกรุงเทพมหานคร",
   viewport: {
     width: "device-width",
     initialScale: 1,
@@ -31,11 +53,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full overflow-hidden">
+    <html lang="th" className="h-full overflow-hidden">
       <body
-        className={`${inter.variable} ${jetBrainsMono.variable} antialiased font-sans h-full overflow-hidden`}
+        className={`${inter.variable} ${jetBrainsMono.variable} ${sarabun.variable} ${notoSansThai.variable} ${jersey.variable} antialiased font-sarabun h-full overflow-hidden`}
+        style={{ fontFamily: "'Sarabun', sans-serif" }}
       >
-        {children}
+        <LanguageProvider>
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   );

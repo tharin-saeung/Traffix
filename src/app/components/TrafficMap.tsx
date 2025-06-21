@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { Loader } from "@googlemaps/js-api-loader";
+import { useLanguage } from "../context/LanguageContext";
+import translations from "../i18n/translations";
 
 interface TrafficMapProps {
   apiKey: string;
@@ -23,6 +25,11 @@ const BANGKOK_STREETS = [
   { name: "Charoen Krung Road", lat: 13.7276, lng: 100.5157 }
 ];
 
+// Define custom overlay interface for street name labels
+interface OverlayWithDiv extends google.maps.OverlayView {
+  div?: HTMLDivElement;
+}
+
 export default function TrafficMap({ 
   apiKey, 
   center = { lat: 13.7204, lng: 100.5196 }, 
@@ -30,17 +37,19 @@ export default function TrafficMap({
   style,
   onStreetSelect,
   selectedStreet 
-}: TrafficMapProps) {  const mapRef = useRef<HTMLDivElement>(null);
+}: TrafficMapProps) {  
+  const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<google.maps.Map | null>(null);
   const userLocationMarkerRef = useRef<google.maps.Marker | null>(null);
   const activeInfoWindowRef = useRef<google.maps.InfoWindow | null>(null);
   const [userLocation, setUserLocation] = useState<google.maps.LatLngLiteral | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
-
+  const { language } = useLanguage();
+  
   // Get user's current location
   const getCurrentLocation = useCallback(() => {
     if (!navigator.geolocation) {
-      setLocationError("Geolocation is not supported by this browser.");
+      setLocationError(translations.map.locationErrors.notSupported[language]);
       return;
     }
 
@@ -56,21 +65,22 @@ export default function TrafficMap({
         // Add marker for user location
         if (mapInstanceRef.current && userLocationMarkerRef.current) {
           userLocationMarkerRef.current.setPosition(coords);
+          userLocationMarkerRef.current.setVisible(true);
         }
       },
       (error) => {
         switch (error.code) {
           case error.PERMISSION_DENIED:
-            setLocationError("Location access denied by user.");
+            setLocationError(translations.map.locationErrors.denied[language]);
             break;
           case error.POSITION_UNAVAILABLE:
-            setLocationError("Location information is unavailable.");
+            setLocationError(translations.map.locationErrors.unavailable[language]);
             break;
           case error.TIMEOUT:
-            setLocationError("Location request timed out.");
+            setLocationError(translations.map.locationErrors.timeout[language]);
             break;
           default:
-            setLocationError("An unknown error occurred.");
+            setLocationError(translations.map.locationErrors.unknown[language]);
             break;
         }
       },
@@ -80,7 +90,9 @@ export default function TrafficMap({
         maximumAge: 600000 // 10 minutes
       }
     );
-  }, []);  // Pan to selected street with proper centering
+  }, [language]);
+  
+  // Pan to selected street with proper centering
   const panToStreet = useCallback((streetName: string) => {
     const street = BANGKOK_STREETS.find(s => s.name === streetName);
     if (street && mapInstanceRef.current) {
@@ -89,18 +101,22 @@ export default function TrafficMap({
       map.setCenter({ lat: street.lat, lng: street.lng });
       // Then set zoom with a small delay to ensure proper centering
       setTimeout(() => {
-        map.setZoom(17);
-        // Pan slightly to center the pin properly
-        map.panTo({ lat: street.lat, lng: street.lng });
+        if (mapInstanceRef.current) {
+          mapInstanceRef.current.setZoom(17);
+          // Pan slightly to center the pin properly
+          mapInstanceRef.current.panTo({ lat: street.lat, lng: street.lng });
+        }
       }, 100);
     }
   }, []);
-
+  
   useEffect(() => {
     if (selectedStreet) {
       panToStreet(selectedStreet);
     }
-  }, [selectedStreet, panToStreet]);useEffect(() => {
+  }, [selectedStreet, panToStreet]);
+  
+  useEffect(() => {
     if (!mapRef.current) return;
     
     const loader = new Loader({
@@ -111,6 +127,7 @@ export default function TrafficMap({
     
     let map: google.maps.Map;
     let trafficLayer: google.maps.TrafficLayer;
+    const streetOverlays: OverlayWithDiv[] = [];
     
     loader.load().then(() => {
       if (!mapRef.current) return;
@@ -140,7 +157,7 @@ export default function TrafficMap({
       // Create user location marker
       userLocationMarkerRef.current = new window.google.maps.Marker({
         map: map,
-        title: "Your Location",
+        title: translations.map.location[language],
         icon: {
           path: window.google.maps.SymbolPath.CIRCLE,
           scale: 8,
@@ -154,8 +171,10 @@ export default function TrafficMap({
       
       // Get user location on map load
       getCurrentLocation();
-        // Add street markers with CCTV pin design
-      BANGKOK_STREETS.forEach((street) => {        // Create custom pin with realistic surveillance camera icon
+      
+      // Add street markers with CCTV pin design
+      BANGKOK_STREETS.forEach((street) => {
+        // Create custom pin with Material Design CCTV camera icon
         const svgPin = `
           <svg width="36" height="44" viewBox="0 0 36 44" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -165,48 +184,176 @@ export default function TrafficMap({
             </defs>
             <!-- Pin base -->
             <path d="M18 0C8.059 0 0 8.059 0 18c0 10.941 18 26 18 26s18-15.059 18-26C36 8.059 27.941 0 18 0z" 
-                  fill="#DC2626" stroke="#ffffff" stroke-width="2" filter="url(#shadow)"/>
-            <!-- Surveillance camera body -->
-            <g transform="translate(10, 8)">
-              <!-- Camera mount -->
-              <rect x="7" y="2" width="2" height="6" fill="white" rx="1"/>
-              <!-- Main camera body -->
-              <rect x="2" y="4" width="12" height="8" rx="2" fill="white" stroke="#DC2626" stroke-width="1"/>
+                  fill="#10B981" stroke="#ffffff" stroke-width="2" filter="url(#shadow)"/>
+            <!-- Material Design CCTV camera icon -->
+            <g transform="translate(9, 7)">
+              <!-- Camera body -->
+              <path d="M18 4.5c0-0.83-0.67-1.5-1.5-1.5H4C3.17 3 2.5 3.67 2.5 4.5v11C2.5 16.33 3.17 17 4 17h12.5c0.83 0 1.5-0.67 1.5-1.5V4.5z" fill="white" stroke="#0D8F6A" stroke-width="0.75"/>
               <!-- Camera lens -->
-              <circle cx="8" cy="8" r="3" fill="#1F2937"/>
-              <circle cx="8" cy="8" r="2" fill="#374151"/>
-              <circle cx="8" cy="8" r="1" fill="#DC2626"/>
+              <circle cx="10.5" cy="10.5" r="4.5" fill="#1F2937"/>
+              <circle cx="10.5" cy="10.5" r="2.5" fill="#0D8F6A"/>
               <!-- Camera bracket -->
-              <rect x="1" y="6" width="2" height="4" rx="1" fill="white" stroke="#DC2626" stroke-width="0.5"/>
-              <rect x="13" y="6" width="2" height="4" rx="1" fill="white" stroke="#DC2626" stroke-width="0.5"/>
+              <path d="M5 6.5L2 8V12L5 13.5" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
               <!-- LED indicator -->
-              <circle cx="12" cy="6" r="0.8" fill="#10B981"/>
+              <circle cx="16" cy="6" r="1" fill="white"/>
             </g>
           </svg>
-        `;        const marker = new window.google.maps.Marker({
+        `;
+        
+        const marker = new window.google.maps.Marker({
           position: { lat: street.lat, lng: street.lng },
           map: map,
           title: street.name,
           icon: {
             url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svgPin),
-            scaledSize: new window.google.maps.Size(36, 44),
-            anchor: new window.google.maps.Point(18, 44)
+            scaledSize: new window.google.maps.Size(46, 56), // Increased size for better visibility
+            anchor: new window.google.maps.Point(23, 56)
           },
-          optimized: false // This helps with click responsiveness
+          optimized: false, // This helps with click responsiveness
+          zIndex: 999
+        });
+          // Create street name label overlay for each pin
+        const translatedName = translations.streetSelector.streets[street.name as keyof typeof translations.streetSelector.streets]?.[language] || street.name;
+        
+        // Create a permanent street name label overlay
+        const labelOverlay = new window.google.maps.OverlayView() as OverlayWithDiv;
+          labelOverlay.onAdd = function() {
+          const div = document.createElement('div');
+          div.style.position = 'absolute';
+          div.style.backgroundColor = 'rgba(255, 255, 255, 0.92)';
+          div.style.border = '1px solid rgba(0, 0, 0, 0.08)';
+          div.style.borderRadius = '6px'; // More rounded rectangle
+          div.style.padding = '5px 12px';
+          div.style.fontSize = '14px';
+          div.style.fontFamily = '"Sarabun", "Noto Sans Thai", sans-serif'; // Using Sarabun font
+          div.style.fontWeight = '600';
+          div.style.color = '#333333';
+          div.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.15)';
+          div.style.minWidth = '90px';
+          div.style.textAlign = 'center';
+          div.style.transform = 'translate(-50%, 10px)';
+          div.style.pointerEvents = 'none'; // Make sure it doesn't interfere with map clicks
+          div.style.backdropFilter = 'blur(2px)'; // Modern blur effect for glass morphism          div.style.webkitBackdropFilter = 'blur(2px)'; // Safari support
+          div.style.transition = 'opacity 0.3s ease, transform 0.3s ease'; // Add smooth transitions
+          div.style.opacity = '0'; // Start invisible for animation
+          div.innerHTML = translatedName;
+          
+          // Animate in after a small delay
+          setTimeout(() => {
+            div.style.opacity = '1';
+          }, 50);
+          
+          this.div = div;
+          const panes = this.getPanes();
+          if (panes && panes.overlayLayer) {
+            panes.overlayLayer.appendChild(div);
+          }
+        };
+          labelOverlay.draw = function() {
+          // Make sure we have both a div and a valid projection
+          if (!this.div) return;
+          
+          const overlayProjection = this.getProjection();
+          // Check if projection is ready
+          if (!overlayProjection) return;
+          
+          try {
+            const position = overlayProjection.fromLatLngToDivPixel(marker.getPosition()!);
+            
+            if (position) {
+              // Update position
+              this.div.style.left = position.x + 'px';
+              this.div.style.top = (position.y + 8) + 'px'; // Position right under the pin with more spacing
+              
+              // Update text content if language changed
+              this.div.innerHTML = translations.streetSelector.streets[street.name as keyof typeof translations.streetSelector.streets]?.[language] || street.name;
+              
+              // Fade back in
+              requestAnimationFrame(() => {
+                if (this.div) {
+                  this.div.style.opacity = '1';
+                }
+              });
+            }
+          } catch (error) {
+            console.error('Error drawing overlay:', error);
+          }
+        };
+        
+        // Implement onRemove to prevent memory leaks
+        labelOverlay.onRemove = function() {
+          if (this.div) {
+            if (this.div.parentNode) {
+              this.div.parentNode.removeChild(this.div);
+            }
+            delete this.div;
+          }
+        };
+        
+        // Set map last to ensure all methods are defined before calling onAdd
+        labelOverlay.setMap(map);
+        streetOverlays.push(labelOverlay);        // Create info window for clicks
+        const infoWindow = new window.google.maps.InfoWindow({
+          content: `<div style="
+            padding: 16px; 
+            color: #333333; 
+            font-weight: 600; 
+            min-width: 200px;
+            font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
+            border-radius: 12px;
+          ">
+            <strong style="
+              font-size: 18px;
+              display: block;
+              margin-bottom: 5px;
+              color: #10B981;
+            ">${language === 'th' ? translations.streetSelector.streets[street.name as keyof typeof translations.streetSelector.streets].th : street.name}</strong>
+            <span style="
+              color: #555555; 
+              font-size: 14px;
+              display: flex;
+              align-items: center;
+            ">
+              <svg style="margin-right: 5px; width: 16px; height: 16px;" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2">
+                <path d="M18 4.5c0-0.83-0.67-1.5-1.5-1.5H4C3.17 3 2.5 3.67 2.5 4.5v11C2.5 16.33 3.17 17 4 17h12.5c0.83 0 1.5-0.67 1.5-1.5V4.5z"></path>
+                <circle cx="10.5" cy="10.5" r="3.5"></circle>
+              </svg>
+              ${translations.map.cctv[language]}
+            </span>
+          </div>`,
+          disableAutoPan: false,
+          pixelOffset: new window.google.maps.Size(0, -5)
         });
         
-        const infoWindow = new window.google.maps.InfoWindow({
-          content: `<div style="padding: 8px; color: #000000; font-weight: 600;"><strong>${street.name}</strong><br><span style="color: #666666; font-size: 12px;">CCTV Monitoring Point</span></div>`
-        });        // Improved click handling for immediate response
+        // Improved click handling for immediate response
         marker.addListener("click", () => {
-          // Close any existing info windows
+          // Close any existing info windows first
           if (activeInfoWindowRef.current) {
-            activeInfoWindowRef.current.close();
+            try {
+              activeInfoWindowRef.current.close();
+            } catch (error) {
+              console.error("Error closing previous info window:", error);
+            }
           }
           
-          // Open info window immediately
-          infoWindow.open(map, marker);
+          // Set the active info window reference before opening it
           activeInfoWindowRef.current = infoWindow;
+          
+          // Open info window with proper error handling
+          try {
+            infoWindow.open({
+              map,
+              anchor: marker
+            });
+          } catch (error) {
+            console.error("Error opening info window:", error);
+            // Try alternative method if the object-based open fails
+            try {
+              infoWindow.open(map, marker);
+            } catch (secondError) {
+              console.error("Alternative info window opening also failed:", secondError);
+            }
+          }
           
           // Center the map on this marker
           map.panTo(marker.getPosition()!);
@@ -216,16 +363,66 @@ export default function TrafficMap({
             onStreetSelect(street.name);
           }
         });
+      });      // Event handler to update all street labels when language changes
+      map.addListener('idle', () => {
+        // Force redraw of all overlays
+        streetOverlays.forEach((overlay) => {
+          try {
+            if (overlay && overlay.draw && overlay.getMap()) {
+              overlay.draw();
+            }
+          } catch (error) {
+            console.error("Error redrawing overlay on idle:", error);
+          }
+        });
       });
-    }).catch((error) => {
+    })
+    .catch((error) => {
       console.error("Error loading Google Maps:", error);
     });
-    
-    return () => {
-      if (trafficLayer) trafficLayer.setMap(null);
-      if (userLocationMarkerRef.current) userLocationMarkerRef.current.setMap(null);
+      return () => {
+      // Clean up all map elements
+      if (mapInstanceRef.current) {
+        // Close any open info windows
+        if (activeInfoWindowRef.current) {
+          try {
+            activeInfoWindowRef.current.close();
+            activeInfoWindowRef.current = null;
+          } catch (error) {
+            console.error("Error closing info window during cleanup:", error);
+          }
+        }
+        
+        // Remove traffic layer
+        if (trafficLayer) {
+          try {
+            trafficLayer.setMap(null);
+          } catch (error) {
+            console.error("Error removing traffic layer:", error);
+          }
+        }
+        
+        // Remove user location marker
+        if (userLocationMarkerRef.current) {
+          try {
+            userLocationMarkerRef.current.setMap(null);
+            userLocationMarkerRef.current = null;
+          } catch (error) {
+            console.error("Error removing user location marker:", error);
+          }
+        }
+        
+        // Remove all street overlays
+        streetOverlays.forEach(overlay => {
+          try {
+            if (overlay) overlay.setMap(null);
+          } catch (error) {
+            console.error("Error removing street overlay:", error);
+          }
+        });
+      }
     };
-  }, [apiKey, center, zoom, getCurrentLocation, onStreetSelect]);
+  }, [apiKey, center, zoom, getCurrentLocation, onStreetSelect, language]);
 
   // Update user location marker visibility
   useEffect(() => {
@@ -233,35 +430,68 @@ export default function TrafficMap({
       userLocationMarkerRef.current.setPosition(userLocation);
       userLocationMarkerRef.current.setVisible(true);
     }
-  }, [userLocation]);  return (
+  }, [userLocation]);
+    // Effect to trigger map redraw when language changes to update street name labels
+  useEffect(() => {
+    if (mapInstanceRef.current) {
+      try {
+        const map = mapInstanceRef.current;
+        const currCenter = map.getCenter();
+        if (currCenter) {
+          // Slight pan and bounce back to trigger redraw of overlays
+          const currLat = currCenter.lat();
+          const currLng = currCenter.lng();
+          
+          // Use requestAnimationFrame for smoother transitions
+          requestAnimationFrame(() => {
+            if (mapInstanceRef.current) {
+              // Trigger a slight pan to refresh the map
+              mapInstanceRef.current.panBy(1, 1);
+              
+              // Then pan back to original position
+              requestAnimationFrame(() => {
+                if (mapInstanceRef.current) {
+                  mapInstanceRef.current.panTo({ lat: currLat, lng: currLng });
+                }
+              });
+            }
+          });
+        }
+      } catch (error) {
+        console.error("Error in language change effect:", error);
+      }
+    }
+  }, [language]);
+
+  return (
     <div style={{ position: "relative", width: "100%", height: "100%" }}>
-      <div ref={mapRef} style={{ width: "100%", height: "100%", minHeight: 400, borderRadius: 12, ...style }} />
+      <div ref={mapRef} style={{ width: "100%", height: "100%", minHeight: 450, borderRadius: 12, ...style }} />
       
       {/* GPS Controls */}
       <div style={{ 
         position: "absolute", 
-        top: "10px", 
-        right: "10px", 
+        top: "15px", 
+        right: "15px", 
         display: "flex", 
         flexDirection: "column", 
-        gap: "8px" 
+        gap: "10px" 
       }}>
         <button
           onClick={getCurrentLocation}
           style={{
             backgroundColor: "#ffffff",
             border: "2px solid #e5e7eb",
-            borderRadius: "8px",
-            padding: "8px",
+            borderRadius: "10px",
+            padding: "12px",
             cursor: "pointer",
-            boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+            boxShadow: "0 3px 6px rgba(0,0,0,0.2)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center"
           }}
-          title="Get Current Location"
+          title={translations.map.getCurrentLocation[language]}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="12" cy="12" r="10"/>
             <circle cx="12" cy="12" r="4"/>
             <path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>
@@ -280,39 +510,93 @@ export default function TrafficMap({
               backgroundColor: "#10B981",
               color: "white",
               border: "none",
-              borderRadius: "8px",
-              padding: "8px",
+              borderRadius: "10px",
+              padding: "12px",
               cursor: "pointer",
-              boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+              boxShadow: "0 3px 6px rgba(0,0,0,0.2)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center"
             }}
-            title="Go to My Location"
+            title={translations.map.goToMyLocation[language]}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
               <circle cx="12" cy="10" r="3"/>
             </svg>
           </button>
         )}
       </div>
-      
-      {/* Location Error Message */}
+        {/* Location Error Message with Allow Permission Button */}
       {locationError && (
         <div style={{
           position: "absolute",
-          bottom: "10px",
-          left: "10px",
-          backgroundColor: "#FEF2F2",
+          bottom: "15px",
+          left: "15px",
+          backgroundColor: "rgba(255, 246, 246, 0.95)",
           color: "#B91C1C",
-          padding: "8px 12px",
-          borderRadius: "8px",
-          fontSize: "12px",
-          maxWidth: "200px",
-          border: "1px solid #FECACA"
+          padding: "16px 18px",
+          borderRadius: "16px",
+          fontSize: "14px",
+          fontFamily: '"Sarabun", "Noto Sans Thai", sans-serif',
+          fontWeight: "500",
+          maxWidth: "320px",
+          border: "1px solid rgba(252, 165, 165, 0.3)",
+          boxShadow: "0 4px 12px rgba(0,0,0,0.12)",
+          backdropFilter: "blur(4px)",
+          WebkitBackdropFilter: "blur(4px)",
+          transition: "all 0.3s ease",
+          animation: "fadeIn 0.5s ease-out",
         }}>
-          {locationError}
+          <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+            <div style={{ 
+              display: "flex", 
+              alignItems: "flex-start", 
+              gap: "10px" 
+            }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2" style={{ flexShrink: 0, marginTop: "2px" }}>
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              <div style={{ lineHeight: "1.5" }}>{locationError}</div>
+            </div>
+            <button
+              onClick={getCurrentLocation}
+              style={{
+                backgroundColor: "#10B981",
+                color: "white",
+                border: "none",
+                borderRadius: "12px",
+                padding: "10px 14px",
+                cursor: "pointer",
+                fontWeight: 600,
+                fontFamily: '"Sarabun", "Noto Sans Thai", sans-serif',
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "8px",
+                fontSize: "14px",
+                boxShadow: "0 2px 6px rgba(16, 185, 129, 0.3)",
+                transition: "all 0.2s ease",
+              }}
+              onMouseOver={(e) => { 
+                e.currentTarget.style.backgroundColor = "#0EA271";
+                e.currentTarget.style.transform = "translateY(-1px)";
+              }}
+              onMouseOut={(e) => {
+                e.currentTarget.style.backgroundColor = "#10B981";
+                e.currentTarget.style.transform = "translateY(0)";
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="10"/>
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>
+              </svg>
+              {translations.map.allowLocation ? translations.map.allowLocation[language] : language === 'th' ? 'อนุญาตให้เข้าถึงตำแหน่ง' : 'Allow Location Access'}
+            </button>
+          </div>
         </div>
       )}
     </div>
