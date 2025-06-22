@@ -3,6 +3,8 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { Loader } from "@googlemaps/js-api-loader";
 import { useLanguage } from "../context/LanguageContext";
 import translations from "../i18n/translations";
+import { BiSolidCctv } from "react-icons/bi";
+import { renderToString } from "react-dom/server";
 
 interface TrafficMapProps {
   apiKey: string;
@@ -173,29 +175,24 @@ export default function TrafficMap({
       getCurrentLocation();
       
       // Add street markers with CCTV pin design
-      BANGKOK_STREETS.forEach((street) => {
-        // Create custom pin with Material Design CCTV camera icon
-        const svgPin = `
-          <svg width="36" height="44" viewBox="0 0 36 44" xmlns="http://www.w3.org/2000/svg">
+      BANGKOK_STREETS.forEach((street) => {        // Create pin with BiSolidCctv icon
+        // Render the React icon to a string for use in SVG
+        const cctvIconString = renderToString(
+          <BiSolidCctv size={18} color="#FFFFFF" />
+        );
+          const svgPin = `
+          <svg width="48" height="56" viewBox="0 0 48 56" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
                 <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000" flood-opacity="0.3"/>
               </filter>
             </defs>
-            <!-- Pin base -->
-            <path d="M18 0C8.059 0 0 8.059 0 18c0 10.941 18 26 18 26s18-15.059 18-26C36 8.059 27.941 0 18 0z" 
+            <!-- Pin base with padding to prevent cropping -->
+            <path d="M24 6C14.059 6 6 14.059 6 24c0 10.941 18 26 18 26s18-15.059 18-26c0-9.941-8.059-18-18-18z" 
                   fill="#10B981" stroke="#ffffff" stroke-width="2" filter="url(#shadow)"/>
-            <!-- Material Design CCTV camera icon -->
-            <g transform="translate(9, 7)">
-              <!-- Camera body -->
-              <path d="M18 4.5c0-0.83-0.67-1.5-1.5-1.5H4C3.17 3 2.5 3.67 2.5 4.5v11C2.5 16.33 3.17 17 4 17h12.5c0.83 0 1.5-0.67 1.5-1.5V4.5z" fill="white" stroke="#0D8F6A" stroke-width="0.75"/>
-              <!-- Camera lens -->
-              <circle cx="10.5" cy="10.5" r="4.5" fill="#1F2937"/>
-              <circle cx="10.5" cy="10.5" r="2.5" fill="#0D8F6A"/>
-              <!-- Camera bracket -->
-              <path d="M5 6.5L2 8V12L5 13.5" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-              <!-- LED indicator -->
-              <circle cx="16" cy="6" r="1" fill="white"/>
+            <!-- CCTV Icon from BiSolidCctv -->
+            <g transform="translate(15, 16)" fill="#FFFFFF">
+              ${cctvIconString}
             </g>
           </svg>
         `;
@@ -203,11 +200,10 @@ export default function TrafficMap({
         const marker = new window.google.maps.Marker({
           position: { lat: street.lat, lng: street.lng },
           map: map,
-          title: street.name,
-          icon: {
+          title: street.name,          icon: {
             url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svgPin),
-            scaledSize: new window.google.maps.Size(46, 56), // Increased size for better visibility
-            anchor: new window.google.maps.Point(23, 56)
+            scaledSize: new window.google.maps.Size(56, 64), // Adjusted size for better visibility
+            anchor: new window.google.maps.Point(24, 50) // Adjusted anchor point
           },
           optimized: false, // This helps with click responsiveness
           zIndex: 999
@@ -222,14 +218,14 @@ export default function TrafficMap({
           div.style.position = 'absolute';
           div.style.backgroundColor = 'rgba(255, 255, 255, 0.92)';
           div.style.border = '1px solid rgba(0, 0, 0, 0.08)';
-          div.style.borderRadius = '6px'; // More rounded rectangle
-          div.style.padding = '5px 12px';
+          div.style.borderRadius = '10px'; // More rounded rectangle
+          div.style.padding = '4px 12px';
           div.style.fontSize = '14px';
           div.style.fontFamily = '"Sarabun", "Noto Sans Thai", sans-serif'; // Using Sarabun font
           div.style.fontWeight = '600';
           div.style.color = '#333333';
           div.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.15)';
-          div.style.minWidth = '90px';
+          div.style.minWidth = '40px';
           div.style.textAlign = 'center';
           div.style.transform = 'translate(-50%, 10px)';
           div.style.pointerEvents = 'none'; // Make sure it doesn't interfere with map clicks
@@ -313,11 +309,9 @@ export default function TrafficMap({
               font-size: 14px;
               display: flex;
               align-items: center;
-            ">
-              <svg style="margin-right: 5px; width: 16px; height: 16px;" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2">
-                <path d="M18 4.5c0-0.83-0.67-1.5-1.5-1.5H4C3.17 3 2.5 3.67 2.5 4.5v11C2.5 16.33 3.17 17 4 17h12.5c0.83 0 1.5-0.67 1.5-1.5V4.5z"></path>
-                <circle cx="10.5" cy="10.5" r="3.5"></circle>
-              </svg>
+            ">              ${renderToString(
+                <BiSolidCctv style={{ marginRight: '5px', width: '16px', height: '16px', color: '#10B981' }} />
+              )}
               ${translations.map.cctv[language]}
             </span>
           </div>`,
