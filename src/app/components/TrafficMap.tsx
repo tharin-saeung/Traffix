@@ -5,9 +5,10 @@ import { useLanguage } from "../context/LanguageContext";
 import translations from "../i18n/translations";
 import { BiSolidCctv } from "react-icons/bi";
 import { renderToString } from "react-dom/server";
+import { BANGKOK_STREETS, getTranslatedIntersection, GOOGLE_MAPS_API_KEY } from "../data/dashboard-data";
 
 interface TrafficMapProps {
-  apiKey: string;
+  apiKey?: string;
   center?: google.maps.LatLngLiteral;
   zoom?: number;
   style?: React.CSSProperties;
@@ -15,27 +16,15 @@ interface TrafficMapProps {
   selectedStreet?: string;
 }
 
-// Bangkok street coordinates for street selection
-const BANGKOK_STREETS = [
-  { name: "Sathon Road", lat: 13.7204, lng: 100.5196 },
-  { name: "Silom Road", lat: 13.7244, lng: 100.5341 },
-  { name: "Sukhumvit Road", lat: 13.7472, lng: 100.5597 },
-  { name: "Phloenchit Road", lat: 13.7443, lng: 100.5460 },
-  { name: "Ratchadamri Road", lat: 13.7424, lng: 100.5377 },
-  { name: "Wireless Road", lat: 13.7417, lng: 100.5464 },
-  { name: "Rama IV Road", lat: 13.7194, lng: 100.5286 },
-  { name: "Charoen Krung Road", lat: 13.7276, lng: 100.5157 }
-];
-
 // Define custom overlay interface for street name labels
 interface OverlayWithDiv extends google.maps.OverlayView {
   div?: HTMLDivElement;
 }
 
 export default function TrafficMap({ 
-  apiKey, 
-  center = { lat: 13.7204, lng: 100.5196 }, 
-  zoom = 15, 
+  apiKey = GOOGLE_MAPS_API_KEY, 
+  center = { lat: 13.7214, lng: 100.5265 }, 
+  zoom = 15.25, 
   style,
   onStreetSelect,
   selectedStreet 
@@ -44,6 +33,7 @@ export default function TrafficMap({
   const mapInstanceRef = useRef<google.maps.Map | null>(null);
   const userLocationMarkerRef = useRef<google.maps.Marker | null>(null);
   const activeInfoWindowRef = useRef<google.maps.InfoWindow | null>(null);
+  const markersRef = useRef<Map<string, google.maps.Marker>>(new Map());
   const [userLocation, setUserLocation] = useState<google.maps.LatLngLiteral | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
   const { language } = useLanguage();
@@ -94,7 +84,7 @@ export default function TrafficMap({
     );
   }, [language]);
   
-  // Pan to selected street with proper centering
+  // Pan to selected street with proper centering and trigger marker click
   const panToStreet = useCallback((streetName: string) => {
     const street = BANGKOK_STREETS.find(s => s.name === streetName);
     if (street && mapInstanceRef.current) {
@@ -103,10 +93,19 @@ export default function TrafficMap({
       map.setCenter({ lat: street.lat, lng: street.lng });
       // Then set zoom with a small delay to ensure proper centering
       setTimeout(() => {
-        if (mapInstanceRef.current) {
-          mapInstanceRef.current.setZoom(17);
+        if (map) {
+          // map.setZoom(17);
           // Pan slightly to center the pin properly
-          mapInstanceRef.current.panTo({ lat: street.lat, lng: street.lng });
+          map.panTo({ lat: street.lat, lng: street.lng });
+          
+          // Trigger the marker click to show info window consistently
+          setTimeout(() => {
+            const marker = markersRef.current.get(streetName);
+            if (marker) {
+              // Simulate a click event on the marker
+              window.google.maps.event.trigger(marker, 'click');
+            }
+          }, 200);
         }
       }, 100);
     }
@@ -200,7 +199,7 @@ export default function TrafficMap({
         const marker = new window.google.maps.Marker({
           position: { lat: street.lat, lng: street.lng },
           map: map,
-          title: street.name,          icon: {
+          title: getTranslatedIntersection(street.name, language) || street.name,          icon: {
             url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svgPin),
             scaledSize: new window.google.maps.Size(56, 64), // Adjusted size for better visibility
             anchor: new window.google.maps.Point(24, 50) // Adjusted anchor point
@@ -208,8 +207,11 @@ export default function TrafficMap({
           optimized: false, // This helps with click responsiveness
           zIndex: 999
         });
+        
+        // Store marker reference for programmatic access
+        markersRef.current.set(street.name, marker);
           // Create street name label overlay for each pin
-        const translatedName = translations.streetSelector.streets[street.name as keyof typeof translations.streetSelector.streets]?.[language] || street.name;
+        const translatedName = getTranslatedIntersection(street.name, language) || street.name;
         
         // Create a permanent street name label overlay
         const labelOverlay = new window.google.maps.OverlayView() as OverlayWithDiv;
@@ -226,13 +228,66 @@ export default function TrafficMap({
           div.style.color = '#333333';
           div.style.boxShadow = '0 2px 6px rgba(0, 0, 0, 0.15)';
           div.style.minWidth = '40px';
-          div.style.textAlign = 'center';
-          div.style.transform = 'translate(-50%, 10px)';
-          div.style.pointerEvents = 'none'; // Make sure it doesn't interfere with map clicks
-          div.style.backdropFilter = 'blur(2px)'; // Modern blur effect for glass morphism          div.style.webkitBackdropFilter = 'blur(2px)'; // Safari support
-          div.style.transition = 'opacity 0.3s ease, transform 0.3s ease'; // Add smooth transitions
+          div.style.textAlign = 'center';          div.style.transform = 'translate(-50%, 10px)';
+          div.style.pointerEvents = 'auto'; // Make it clickable
+          div.style.cursor = 'pointer'; // Show pointer cursor
+          div.style.backdropFilter = 'blur(2px)'; // Modern blur effect for glass morphism
+          (div.style as CSSStyleDeclaration & { webkitBackdropFilter?: string }).webkitBackdropFilter = 'blur(2px)'; // Safari support
+          div.style.transition = 'opacity 0.3s ease, transform 0.3s ease, background-color 0.2s ease'; // Add smooth transitions
           div.style.opacity = '0'; // Start invisible for animation
           div.innerHTML = translatedName;
+          
+          // Add click handler to the label div
+          div.addEventListener('click', (e) => {
+            e.stopPropagation(); // Prevent event bubbling
+            
+            // Close any existing info windows first
+            if (activeInfoWindowRef.current) {
+              try {
+                activeInfoWindowRef.current.close();
+              } catch (error) {
+                console.error("Error closing previous info window:", error);
+              }
+            }
+            
+            // Set the active info window reference before opening it
+            activeInfoWindowRef.current = infoWindow;
+            
+            // Open info window with proper error handling
+            try {
+              infoWindow.open({
+                map,
+                anchor: marker
+              });
+            } catch (error) {
+              console.error("Error opening info window:", error);
+              // Try alternative method if the object-based open fails
+              try {
+                infoWindow.open(map, marker);
+              } catch (secondError) {
+                console.error("Alternative info window opening also failed:", secondError);
+              }
+            }
+            
+            // Center the map on this marker
+            map.panTo(marker.getPosition()!);
+            
+            // Also trigger street selection
+            if (onStreetSelect) {
+              onStreetSelect(street.name);
+            }
+          });
+          
+          // Add hover effects
+          div.addEventListener('mouseenter', () => {
+            div.style.backgroundColor = 'rgba(255, 255, 255, 0.98)';
+            div.style.transform = 'translate(-50%, 8px) scale(1.05)';
+          });
+          
+          div.addEventListener('mouseleave', () => {
+            div.style.backgroundColor = 'rgba(255, 255, 255, 0.92)';
+            div.style.transform = 'translate(-50%, 10px) scale(1)';
+          });
           
           // Animate in after a small delay
           setTimeout(() => {
@@ -262,7 +317,7 @@ export default function TrafficMap({
               this.div.style.top = (position.y + 8) + 'px'; // Position right under the pin with more spacing
               
               // Update text content if language changed
-              this.div.innerHTML = translations.streetSelector.streets[street.name as keyof typeof translations.streetSelector.streets]?.[language] || street.name;
+              this.div.innerHTML = getTranslatedIntersection(street.name, language) || street.name;
               
               // Fade back in
               requestAnimationFrame(() => {
@@ -303,7 +358,7 @@ export default function TrafficMap({
               display: block;
               margin-bottom: 5px;
               color: #10B981;
-            ">${language === 'th' ? translations.streetSelector.streets[street.name as keyof typeof translations.streetSelector.streets].th : street.name}</strong>
+            ">${getTranslatedIntersection(street.name, language) || street.name}</strong>
             <span style="
               color: #555555; 
               font-size: 14px;
@@ -429,6 +484,12 @@ export default function TrafficMap({
   useEffect(() => {
     if (mapInstanceRef.current) {
       try {
+        // Update marker titles for the new language
+        markersRef.current.forEach((marker, streetName) => {
+          const translatedTitle = getTranslatedIntersection(streetName, language) || streetName;
+          marker.setTitle(translatedTitle);
+        });
+        
         const map = mapInstanceRef.current;
         const currCenter = map.getCenter();
         if (currCenter) {

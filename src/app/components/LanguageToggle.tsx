@@ -12,7 +12,7 @@ export default function LanguageToggle() {
   };  return (
     <button
       onClick={toggleLanguage}
-      className="fixed bottom-20 left-14 z-50 bg-black/30 border border-gray-500 
+      className="fixed bottom-8 right-8 z-50 bg-black/30 border border-gray-500 
                  rounded-lg px-5 py-3 text-lg font-medium shadow-lg hover:bg-black/40
                  transition-all duration-200 flex items-center gap-2 cursor-pointer"
     >

@@ -42,37 +42,37 @@ const translations = {
       en: 'Select Street'
     },
     streets: {
-      'Sathon Road': {
-        th: 'ถนนสาทร',
-        en: 'Sathon Road'
+      'select': {
+        th: 'เลือกทางแยก',
+        en: 'Select Intersection'
       },
-      'Silom Road': {
-        th: 'ถนนสีลม',
-        en: 'Silom Road'
+      'Sathon - Naradhiwas': {
+        th: 'สาทร - นราธิวาส',
+        en: 'Sathon - Naradhiwas'
       },
-      'Sukhumvit Road': {
-        th: 'ถนนสุขุมวิท',
-        en: 'Sukhumvit Road'
+      'Sathon - Surasak': {
+        th: 'สาทร - สุรศักดิ์',
+        en: 'Sathon - Surasak'
       },
-      'Phloenchit Road': {
-        th: 'ถนนเพลินจิต',
-        en: 'Phloenchit Road'
+      'Sathon - Saint Louis': {
+        th: 'สาทร - เซนต์หลุยส์',
+        en: 'Sathon - Saint Louis'
       },
-      'Ratchadamri Road': {
-        th: 'ถนนราชดำริ',
-        en: 'Ratchadamri Road'
+      'Sathon - Suan Phlu': {
+        th: 'สาทร - สวนพลู',
+        en: 'Sathon - Suan Phlu'
       },
-      'Wireless Road': {
-        th: 'ถนนวิทยุ',
-        en: 'Wireless Road'
+      'Sathon - Convent': {
+        th: 'สาทร - คอนแวนต์',
+        en: 'Sathon - Convent'
       },
-      'Rama IV Road': {
-        th: 'ถนนพระรามสี่',
-        en: 'Rama IV Road'
+      'Sathon - Witthayu': {
+        th: 'สาทร - วิทยุ',
+        en: 'Sathon - Witthayu'
       },
-      'Charoen Krung Road': {
-        th: 'ถนนเจริญกรุง',
-        en: 'Charoen Krung Road'
+      'Sathon - Chan': {
+        th: 'สาทร - จันทน์',
+        en: 'Sathon - Chan'
       }
     }
   },  timers: {
@@ -179,6 +179,18 @@ const translations = {
       'Sathon - Convent': {
         th: 'สาทร - คอนแวนต์',
         en: 'Sathon - Convent'
+      },
+      'Sathon - Suan Phlu': {
+        th: 'สาทร - สวนพลู',
+        en: 'Sathon - Suan Phlu'
+      },
+      'Sathon - Witthayu': {
+        th: 'สาทร - วิทยุ',
+        en: 'Sathon - Witthayu'
+      },
+      'Sathon - Chan': {
+        th: 'สาทร - จันทน์',
+        en: 'Sathon - Chan'
       }
     }
   },
