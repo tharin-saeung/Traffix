@@ -21,7 +21,7 @@ const SignalStatusSection: React.FC<SignalStatusSectionProps> = ({ onIntersectio
       };
     })
   );
-  const [loading, setLoading] = useState(false);
+  const [loading/*, setLoading*/] = useState(false);
 
   // Simulate real-time updates
   useEffect(() => {

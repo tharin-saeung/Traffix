@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect } from 'react';
-import { AlertTriangle, MapPin, Clock, TrendingUp, Zap, Info } from 'lucide-react';
+import { AlertTriangle, MapPin, Clock, TrendingUp, Info } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import translations from '../../i18n/translations';
 import { Card, SectionHeader, SuggestionCard } from '../ui';
@@ -15,25 +15,28 @@ interface Suggestion {
     th: string;
     en: string;
   };
-  data?: Record<string, any>;
+  data?: {
+    timeRemaining?: number;
+    trafficLevel?: string;
+  };
 }
 
 interface SuggestionsSectionProps {
   selectedIntersection?: string;
-  trafficData?: Record<string, any>;
+  trafficData?: Record<string, unknown>;
   onAddCamera?: (intersectionName: string) => void;
 }
 
 const SuggestionSection: React.FC<SuggestionsSectionProps> = ({ 
   selectedIntersection,
-  trafficData = {},
+  // trafficData = {},
   onAddCamera
 }) => {
   const { language } = useLanguage();
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
 
   // Template suggestions based on intersection data
-  const suggestionTemplates: Suggestion[] = [
+  const suggestionTemplates: Suggestion[] = React.useMemo(() => [
     {
       id: 'optimize-timing',
       type: 'signal-timing',
@@ -79,7 +82,7 @@ const SuggestionSection: React.FC<SuggestionsSectionProps> = ({
         en: 'Consider installing additional CCTV cameras at {intersection} for better monitoring'
       }
     }
-  ];
+  ], []);
 
   // Generate suggestions based on current data
   useEffect(() => {
@@ -126,7 +129,7 @@ const SuggestionSection: React.FC<SuggestionsSectionProps> = ({
     // Refresh suggestions every 30 seconds
     const interval = setInterval(generateSuggestions, 30000);
     return () => clearInterval(interval);
-  }, [selectedIntersection]);
+  }, [selectedIntersection, suggestionTemplates]);
 
   // Helper function to render appropriate icon
   const renderIcon = (type: string) => {

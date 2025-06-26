@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Sarabun, Noto_Sans_Thai, Jersey_15 } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "./context/LanguageContext";
@@ -39,12 +39,13 @@ const jersey = Jersey_15({
 export const metadata: Metadata = {
   title: "BKK TRAFFIX",
   description: "ระบบติดตามและจัดการการจราจรแบบเรียลไทม์สำหรับกรุงเทพมหานคร",
-  viewport: {
-    width: "device-width",
-    initialScale: 1,
-    maximumScale: 1,
-    userScalable: false,
-  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
 };
 
 export default function RootLayout({

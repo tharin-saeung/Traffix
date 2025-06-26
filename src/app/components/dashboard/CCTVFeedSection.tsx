@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { Camera, Plus } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
-import translations from '../../i18n/translations';
+// import translations from '../../i18n/translations';
 import { Card, CameraFeed, Button, SectionHeader } from '../ui';
 import { getTranslatedIntersection } from '../../data/dashboard-data';
 
@@ -21,7 +21,7 @@ interface CCTVFeedSectionProps {
 
 const CCTVFeedSection: React.FC<CCTVFeedSectionProps> = ({ 
   mockupFeeds = [], 
-  onAddCamera,
+  /*onAddCamera,*/
   addCameraFromMap
 }) => {
   const { language } = useLanguage();
@@ -114,7 +114,7 @@ const CCTVFeedSection: React.FC<CCTVFeedSectionProps> = ({
             {mockupFeeds
               .filter(feed => !cameras.some(cam => cam.location === feed.location))
               .slice(0, 3)
-              .map((feed, index) => (
+              .map((feed/*, index*/) => (
                 <Button
                   key={feed.id}
                   variant="secondary"
