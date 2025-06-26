@@ -49,7 +49,7 @@ const defaultConfig: AppConfig = {
       lat: 13.718,
       lng: 100.53,
     },
-    defaultZoom: 14.9,
+    defaultZoom: 14.7,
     updateInterval: 30000,
   },
   ui: {

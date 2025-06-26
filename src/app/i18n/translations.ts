@@ -54,25 +54,33 @@ const translations = {
         th: 'สาทร - สุรศักดิ์',
         en: 'Sathon - Surasak'
       },
-      'Sathon - Saint Louis': {
-        th: 'สาทร - เซนต์หลุยส์',
-        en: 'Sathon - Saint Louis'
+      'Saint Louis': {
+        th: 'เซนต์หลุยส์',
+        en: 'Saint Louis'
       },
       'Sathon - Convent': {
         th: 'สาทร - คอนแวนต์',
         en: 'Sathon - Convent'
       },
-      'Sathon - Witthayu': {
-        th: 'สาทร - วิทยุ',
-        en: 'Sathon - Witthayu'
+      'Witthayu': {
+        th: 'วิทยุ',
+        en: 'Witthayu'
       },
       'Sathon - Charoen Krung': {
         th: 'สาทร - เจริญกรุง',
         en: 'Sathon - Charoen Krung'
       },
-      'Sathon - Chan': {
-        th: 'สาทร - จันทน์',
-        en: 'Sathon - Chan'
+      'Chan - Naradhiwas': {
+        th: 'จันทน์ - นราธิวาส',
+        en: 'Chan - Naradhiwas'
+      },
+      'Sala Daeng': {
+        th: 'ศาลาแดง',
+        en: 'Sala Daeng'
+      },
+      'Taksin Bridge Entrance': {
+        th: 'ทางขึ้นสะพานตากสิน',
+        en: 'Taksin Bridge Entrance'
       }
     }
   },  timers: {
@@ -123,8 +131,8 @@ const translations = {
         en: 'Sathon - Surasak intersection should change to red light in 47 seconds.'
       },
       {
-        th: 'ทางแยกสาทร - เซนต์หลุยส์ ควรเปลี่ยนเป็นไฟเขียวใน 1 นาที 8 วินาที',
-        en: 'Sathon - Saint Louis should change to green light in 1 minute 8 seconds.'
+        th: 'ทางแยกเซนต์หลุยส์ ควรเปลี่ยนเป็นไฟเขียวใน 1 นาที 8 วินาที',
+        en: 'Saint Louis should change to green light in 1 minute 8 seconds.'
       },
       {
         th: 'ทางแยกสาทร - คอนแวนต์ ควรเปลี่ยนเป็นไฟเขียวใน 19 วินาที',
@@ -156,9 +164,9 @@ const translations = {
         th: 'สาทร - นราธิวาส',
         en: 'Sathon - Naradhiwas'
       },
-      'Sathon - Saint Louis': {
-        th: 'สาทร - เซนต์หลุยส์',
-        en: 'Sathon - Saint Louis'
+      'Saint Louis': {
+        th: 'เซนต์หลุยส์',
+        en: 'Saint Louis'
       },
       'Sathon - Pramuan': {
         th: 'สาทร - ประมวล',
@@ -176,13 +184,21 @@ const translations = {
         th: 'สาทร - คอนแวนต์',
         en: 'Sathon - Convent'
       },
-      'Sathon - Witthayu': {
-        th: 'สาทร - วิทยุ',
-        en: 'Sathon - Witthayu'
+      'Witthayu': {
+        th: 'วิทยุ',
+        en: 'Witthayu'
       },
-      'Sathon - Chan': {
-        th: 'สาทร - จันทน์',
-        en: 'Sathon - Chan'
+      'Chan - Naradhiwas': {
+        th: 'จันทน์ - นราธิวาส',
+        en: 'Chan - Naradhiwas'
+      },
+      'Sala Daeng': {
+        th: 'ศาลาแดง',
+        en: 'Sala Daeng'
+      },
+      'Taksin Bridge Entrance': {
+        th: 'ทางขึ้นสะพานตากสิน',
+        en: 'Taksin Bridge Entrance'
       }
     }
   },
