@@ -88,6 +88,7 @@ const productionConfig: Partial<AppConfig> = {
   api: {
     ...defaultConfig.api,
     baseUrl: process.env.NEXT_PUBLIC_API_URL || '/api',
+    fallbackMode: true, // Use fallback data in production until API is ready
   },
 };
 
