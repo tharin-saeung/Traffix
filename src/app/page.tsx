@@ -15,10 +15,13 @@ import SuggestionsSection from "./components/dashboard/SuggestionsSection";
 import SignalStatusSection from "./components/dashboard/SignalStatusSection";
 import LoadingSpinner from "./components/ui/LoadingSpinner";
 import ErrorDisplay from "./components/ui/ErrorDisplay";
+import { getMockCCTVFeeds } from "./data/dashboard-data";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState("OVERVIEW");
   const [selectedStreet, setSelectedStreet] = useState<string>("");
+  const [selectedIntersectionForSuggestions, setSelectedIntersectionForSuggestions] = useState<string>("");
+  const [addCameraFromMap, setAddCameraFromMap] = useState<string>("");
   const { language } = useLanguage();
 
   // Use timer management hook
@@ -46,12 +49,24 @@ export default function Home() {
   const handleStreetSelect = (streetName: string) => {
     setSelectedStreet(streetName);
   };
+
+  const handleIntersectionClick = (intersectionName: string, coords: { lat: number; lng: number }) => {
+    setSelectedIntersectionForSuggestions(intersectionName);
+    // You could also scroll to map or focus on the intersection here
+  };
+
+  const handleAddCamera = (intersectionName: string) => {
+    setAddCameraFromMap(intersectionName);
+    // Clear the trigger after a short delay
+    setTimeout(() => setAddCameraFromMap(""), 100);
+  };
+
   // Show loading state
   if (loading) {
     return (
-      <div className="h-screen w-screen bg-gray-100 flex flex-col lg:flex-row">
+      <div className="h-screen w-screen bg-gray-100 flex flex-col lg:flex-row overflow-hidden">
         <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
-        <div className="flex-1">
+        <div className="flex-1 flex items-center justify-center">
           <LoadingSpinner 
             size="lg" 
             className="h-64"
@@ -66,9 +81,9 @@ export default function Home() {
   // Show error state
   if (error && !data) {
     return (
-      <div className="h-screen w-screen bg-gray-100 flex flex-col lg:flex-row">
+      <div className="h-screen w-screen bg-gray-100 flex flex-col lg:flex-row overflow-hidden">
         <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
-        <div className="flex-1">
+        <div className="flex-1 flex items-center justify-center">
           <ErrorDisplay 
             error={error} 
             onRetry={refreshData}
@@ -81,25 +96,35 @@ export default function Home() {
   }
 
   return (
-    <div className="h-screen w-screen bg-gray-100 flex flex-col lg:flex-row">
+    <div className="h-screen w-screen bg-gray-100 flex flex-col lg:flex-row overflow-hidden">
       {/* Sidebar */}
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
 
-      {/* Main Content - Single Scrollable Area */}
-      <div className="flex-1 overflow-y-auto lg:h-screen">
-        <div className="flex flex-col lg:flex-row">
-          {/* Center Section - CCTV Feeds and Map */}
-          <div className="w-full lg:w-[55%] 2xl:flex-1 flex flex-col p-4 pr-2 lg:p-6 lg:pr-3 space-y-3 lg:space-y-4">
-            {/* CCTV Feed Section */}
-            <CCTVFeedSection />
-              {/* Map Section */}            <MapSection 
-              selectedStreet={selectedStreet}
-              handleStreetSelect={handleStreetSelect}
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-y-auto">
+        {/* Center Section - CCTV Feeds and Map */}
+        <div className="w-full lg:w-[55%] 2xl:flex-1 flex flex-col p-4 pr-2 lg:p-6 lg:pr-3 space-y-3 lg:space-y-4 min-h-0">
+          {/* CCTV Feed Section */}
+          <div className="flex-shrink-0">
+            <CCTVFeedSection 
+              mockupFeeds={getMockCCTVFeeds(language)}
+              onAddCamera={handleAddCamera}
+              addCameraFromMap={addCameraFromMap}
             />
           </div>
+          {/* Map Section */}            
+          <div data-section="map" className="flex-1  lg:h-screen">
+            <MapSection 
+              selectedStreet={selectedStreet}
+              handleStreetSelect={handleStreetSelect}
+              onAddCamera={handleAddCamera}
+            />
+          </div>
+        </div>
 
-          {/* Right Sidebar - Timers, Suggestions and Signal Status */}
-          <div className="w-full lg:w-[45%] xl:w-[500px] 2xl:w-[550px] p-4 pl-2 lg:p-6 lg:pl-3 space-y-5 lg:space-y-7 flex-shrink-0">
+        {/* Right Sidebar - Timers, Suggestions and Signal Status */}
+        <div className="w-full lg:w-[45%] xl:w-[500px] 2xl:w-[550px] p-4 pl-2 lg:p-6 lg:pl-3 flex-shrink-0">
+          <div className="space-y-5 lg:space-y-7">
             {/* Timers Section */}
             <TimersSection
               timers={timers}
@@ -111,10 +136,15 @@ export default function Home() {
             />
 
             {/* Suggestions */}
-            <SuggestionsSection />
+            <SuggestionsSection 
+              selectedIntersection={selectedIntersectionForSuggestions}
+              onAddCamera={handleAddCamera}
+            />
 
             {/* Signal Status */}
-            <SignalStatusSection />
+            <SignalStatusSection 
+              onIntersectionClick={handleIntersectionClick}
+            />
           </div>
         </div>
       </div>

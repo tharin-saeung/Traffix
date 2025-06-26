@@ -58,10 +58,6 @@ const translations = {
         th: 'สาทร - เซนต์หลุยส์',
         en: 'Sathon - Saint Louis'
       },
-      'Sathon - Suan Phlu': {
-        th: 'สาทร - สวนพลู',
-        en: 'Sathon - Suan Phlu'
-      },
       'Sathon - Convent': {
         th: 'สาทร - คอนแวนต์',
         en: 'Sathon - Convent'
@@ -69,6 +65,10 @@ const translations = {
       'Sathon - Witthayu': {
         th: 'สาทร - วิทยุ',
         en: 'Sathon - Witthayu'
+      },
+      'Sathon - Charoen Krung': {
+        th: 'สาทร - เจริญกรุง',
+        en: 'Sathon - Charoen Krung'
       },
       'Sathon - Chan': {
         th: 'สาทร - จันทน์',
@@ -164,25 +164,17 @@ const translations = {
         th: 'สาทร - ประมวล',
         en: 'Sathon - Pramuan'
       },
-      'Suan Phlu': {
-        th: 'สวนพลู',
-        en: 'Suan Phlu'
-      },
       'Sathon - Surasak': {
         th: 'สาทร - สุรศักดิ์',
         en: 'Sathon - Surasak'
       },
-      'Sathu - Chan': {
-        th: 'สาทร - จันทน์',
-        en: 'Sathu - Chan'
+      'Sathon - Charoen Krung': {
+        th: 'สาทร - เจริญกรุง',
+        en: 'Sathon - Charoen Krung'
       },
       'Sathon - Convent': {
         th: 'สาทร - คอนแวนต์',
         en: 'Sathon - Convent'
-      },
-      'Sathon - Suan Phlu': {
-        th: 'สาทร - สวนพลู',
-        en: 'Sathon - Suan Phlu'
       },
       'Sathon - Witthayu': {
         th: 'สาทร - วิทยุ',

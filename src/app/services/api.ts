@@ -1,3 +1,11 @@
+import { 
+  BANGKOK_STREETS, 
+  getSignalStatus, 
+  getMockCCTVFeeds, 
+  getSuggestions,
+  getTranslatedIntersection 
+} from '../data/dashboard-data';
+
 // API service layer for backend integration
 export interface ApiResponse<T> {
   success: boolean;
@@ -153,86 +161,73 @@ class ApiService {
 }
 
 // Fallback data for development/offline mode
-export const getFallbackData = (): DashboardData => ({
-  streets: [
-    {
-      id: 'sarasin-rd',
-      name: 'สาทร - สนามพลู',
+export const getFallbackData = (): DashboardData => {
+  const currentTime = new Date().toISOString();
+  const signalStatuses = getSignalStatus();
+  const suggestions = getSuggestions('en'); // Default to English for API
+  const cctvFeeds = getMockCCTVFeeds('en');
+  
+  return {
+    streets: BANGKOK_STREETS.map((street, index) => ({
+      id: `street-${index + 1}`,
+      name: street.name,
       displayName: {
-        th: 'สาทร - สนามพลู',
-        en: 'Sathorn - Sanam Phlau'
+        th: getTranslatedIntersection(street.name, 'th'),
+        en: getTranslatedIntersection(street.name, 'en')
       },
-      coordinates: { lat: 13.7244, lng: 100.5331 },
-      status: 'active',
-      lastUpdated: new Date().toISOString(),
-      cctvCount: 3,
-      trafficLevel: 'medium'
-    },
-    {
-      id: 'silom-rd',
-      name: 'สาทร - วิทยุ',
-      displayName: {
-        th: 'สาทร - วิทยุ',
-        en: 'Sathorn - Witthayu'
-      },
-      coordinates: { lat: 13.7211, lng: 100.5302 },
-      status: 'active',
-      lastUpdated: new Date().toISOString(),
-      cctvCount: 2,
-      trafficLevel: 'high'
-    }
-  ],
-  cctvFeeds: [
-    {
-      id: 'cctv-1',
-      streetId: 'sarasin-rd',
+      coordinates: { lat: street.lat, lng: street.lng },
+      status: 'active' as const,
+      lastUpdated: currentTime,
+      cctvCount: 1,
+      trafficLevel: ['low', 'medium', 'high'][Math.floor(Math.random() * 3)] as 'low' | 'medium' | 'high'
+    })),
+    cctvFeeds: cctvFeeds.map((feed, index) => ({
+      id: feed.id,
+      streetId: `street-${index + 1}`,
       title: {
-        th: 'กล้องวงจรปิด สาทร - สนามพลู',
-        en: 'CCTV Sathorn - Sanam Phlau'
+        th: getMockCCTVFeeds('th')[index]?.title || feed.title,
+        en: feed.title
       },
-      streamUrl: 'https://example.com/stream1',
+      streamUrl: `https://example.com/stream${index + 1}`,
       thumbnailUrl: '/api/placeholder/320/180',
-      status: 'online',
-      lastUpdated: new Date().toISOString()
-    }
-  ],
-  trafficSignals: [
-    {
-      id: 'signal-1',
-      streetId: 'sarasin-rd',
+      status: feed.status === 'online' ? 'online' as const : 
+              feed.status === 'offline' ? 'offline' as const : 'maintenance' as const,
+      lastUpdated: currentTime
+    })),
+    trafficSignals: signalStatuses.map((signal, index) => ({
+      id: `signal-${index + 1}`,
+      streetId: `street-${index + 1}`,
       name: {
-        th: 'สัญญาณไฟ สาทร - สนามพลู',
-        en: 'Traffic Light Sathorn - Sanam Phlau'
+        th: getTranslatedIntersection(signal.name, 'th'),
+        en: getTranslatedIntersection(signal.name, 'en')
       },
-      status: 'green',
-      timeRemaining: 45,
-      lastUpdated: new Date().toISOString()
-    }
-  ],
-  suggestions: [
-    {
-      id: 'suggestion-1',
+      status: signal.status as 'green' | 'yellow' | 'red',
+      timeRemaining: signal.timeRemaining,
+      lastUpdated: currentTime
+    })),
+    suggestions: suggestions.map((suggestion, index) => ({
+      id: `suggestion-${index + 1}`,
       title: {
-        th: 'ปรับเวลาสัญญาณไฟ',
-        en: 'Adjust Traffic Light Timing'
+        th: getSuggestions('th')[index]?.text || suggestion.text,
+        en: suggestion.text
       },
       description: {
-        th: 'พิจารณาปรับเวลาสัญญาณไฟในช่วงเวลาเร่งด่วน',
-        en: 'Consider adjusting traffic light timing during rush hours'
+        th: getSuggestions('th')[index]?.text || suggestion.text,
+        en: suggestion.text
       },
-      priority: 'medium',
+      priority: ['low', 'medium', 'high'][Math.floor(Math.random() * 3)] as 'low' | 'medium' | 'high',
       category: 'traffic-optimization',
-      createdAt: new Date().toISOString(),
-      actionRequired: true
+      createdAt: currentTime,
+      actionRequired: Math.random() > 0.5
+    })),
+    systemStatus: {
+      totalCameras: cctvFeeds.length,
+      onlineCameras: cctvFeeds.filter(feed => feed.status === 'online').length,
+      activeSignals: signalStatuses.length,
+      lastUpdated: currentTime
     }
-  ],
-  systemStatus: {
-    totalCameras: 12,
-    onlineCameras: 11,
-    activeSignals: 8,
-    lastUpdated: new Date().toISOString()
-  }
-});
+  };
+};
 
 export const apiService = new ApiService();
 export default apiService;

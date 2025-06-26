@@ -4,22 +4,22 @@ import translations from "../i18n/translations";
 // Sathorn intersections from Wikipedia
 // https://th.wikipedia.org/wiki/รายชื่อทางแยกในเขตสาทร
 export const BANGKOK_STREETS = [
-  { name: "Sathon - Naradhiwas", lat: 13.7183, lng: 100.5278 },
-  { name: "Sathon - Surasak", lat: 13.7217, lng: 100.5196 },
+  { name: "Sathon - Naradhiwas", lat: 13.7225, lng: 100.53 },
+  { name: "Sathon - Surasak", lat: 13.7185, lng: 100.5196 },
   { name: "Sathon - Saint Louis", lat: 13.7185, lng: 100.5233 },
-  { name: "Sathon - Suan Phlu", lat: 13.7196, lng: 100.5416 },
-  { name: "Sathon - Convent", lat: 13.7243, lng: 100.5319 },
+  { name: "Sathon - Convent", lat: 13.7236, lng: 100.5352 },
   { name: "Sathon - Witthayu", lat: 13.7265, lng: 100.5403 },
-  { name: "Sathon - Chan", lat: 13.7201, lng: 100.5110 } // Adjusted longitude to be lower than Surasak
+  { name: "Sathon - Charoen Krung", lat: 13.7187, lng: 100.515 },
+  { name: "Sathon - Chan", lat: 13.7075, lng: 100.5375 },
 ];
 
 export const getStreetOptions = () => [
   "Sathon - Naradhiwas",
   "Sathon - Surasak",
   "Sathon - Saint Louis",
-  "Sathon - Suan Phlu",
   "Sathon - Convent",
   "Sathon - Witthayu",
+  "Sathon - Charoen Krung",
   "Sathon - Chan"
 ];
 
@@ -44,13 +44,13 @@ export const getSuggestions = (language: 'th' | 'en') => [
 ];
 
 export const getSignalStatus = () => [
-  { name: "Sathon - Naradhiwas", status: "Heavy", color: "bg-red-500" },
-  { name: "Sathon - Saint Louis", status: "Moderate", color: "bg-yellow-500" },
-  { name: "Sathon - Pramuan", status: "Heavy", color: "bg-red-500" },
-  { name: "Suan Phlu", status: "Light", color: "bg-green-500" },
-  { name: "Sathon - Surasak", status: "Moderate", color: "bg-yellow-500" },
-  { name: "Sathu - Chan", status: "Light", color: "bg-green-500" },
-  { name: "Sathon - Convent", status: "Heavy", color: "bg-red-500" }
+  { name: "Sathon - Naradhiwas", status: "green", color: "bg-green-500", timeRemaining: 45 },
+  { name: "Sathon - Saint Louis", status: "yellow", color: "bg-yellow-500", timeRemaining: 3 },
+  { name: "Sathon - Surasak", status: "red", color: "bg-red-500", timeRemaining: 22 },
+  { name: "Sathon - Convent", status: "red", color: "bg-red-500", timeRemaining: 15 },
+  { name: "Sathon - Witthayu", status: "green", color: "bg-green-500", timeRemaining: 52 },
+  { name: "Sathon - Charoen Krung", status: "yellow", color: "bg-yellow-500", timeRemaining: 5 },
+  { name: "Sathon - Chan", status: "green", color: "bg-green-500", timeRemaining: 52 }
 ];
 
 // Helper function to get translated street name
@@ -77,3 +77,49 @@ export const getTranslatedStatus = (statusKey: string, language: 'th' | 'en') =>
 };
 
 export const GOOGLE_MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "YOUR_GOOGLE_MAPS_API_KEY_HERE";
+
+// Mock CCTV feed data for demonstration
+export const getMockCCTVFeeds = (language: 'th' | 'en' = 'en') => [
+  {
+    id: 'cctv-001',
+    title: `${language === 'th' ? 'กล้องวงจรปิด' : 'CCTV'} ${getTranslatedIntersection('Sathon - Naradhiwas', language)}`,
+    location: 'Sathon - Naradhiwas',
+    status: 'online' as const
+  },
+  {
+    id: 'cctv-002', 
+    title: `${language === 'th' ? 'กล้องวงจรปิด' : 'CCTV'} ${getTranslatedIntersection('Sathon - Surasak', language)}`,
+    location: 'Sathon - Surasak',
+    status: 'online' as const
+  },
+  {
+    id: 'cctv-003',
+    title: `${language === 'th' ? 'กล้องวงจรปิด' : 'CCTV'} ${getTranslatedIntersection('Sathon - Saint Louis', language)}`, 
+    location: 'Sathon - Saint Louis',
+    status: 'warning' as const
+  },
+  {
+    id: 'cctv-004',
+    title: `${language === 'th' ? 'กล้องวงจรปิด' : 'CCTV'} ${getTranslatedIntersection('Sathon - Convent', language)}`,
+    location: 'Sathon - Convent',
+    status: 'offline' as const
+  },
+  {
+    id: 'cctv-005',
+    title: `${language === 'th' ? 'กล้องวงจรปิด' : 'CCTV'} ${getTranslatedIntersection('Sathon - Witthayu', language)}`,
+    location: 'Sathon - Witthayu',
+    status: 'online' as const
+  },
+  {
+    id: 'cctv-006',
+    title: `${language === 'th' ? 'กล้องวงจรปิด' : 'CCTV'} ${getTranslatedIntersection('Sathon - Charoen Krung', language)}`,
+    location: 'Sathon - Charoen Krung',
+    status: 'online' as const
+  },
+  {
+    id: 'cctv-007',
+    title: `${language === 'th' ? 'กล้องวงจรปิด' : 'CCTV'} ${getTranslatedIntersection('Sathon - Chan', language)}`,
+    location: 'Sathon - Chan',
+    status: 'online' as const
+  }
+];

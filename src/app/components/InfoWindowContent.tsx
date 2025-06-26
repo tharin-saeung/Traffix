@@ -6,35 +6,75 @@ import translations from '../i18n/translations';
 interface InfoWindowContentProps {
   streetName: string;
   language: 'th' | 'en';
+  onAddCamera?: (intersectionName: string) => void;
 }
 
-const InfoWindowContent: React.FC<InfoWindowContentProps> = ({ streetName, language }) => {
+const InfoWindowContent: React.FC<InfoWindowContentProps> = ({ 
+  streetName, 
+  language, 
+  onAddCamera
+}) => {
   return (
-    <div style={{
-      padding: '16px',
-      color: '#333333',
-      fontWeight: 600,
-      minWidth: '200px',
-      fontFamily: "'Sarabun', 'Noto Sans Thai', sans-serif",
-      borderRadius: '12px'
-    }}>
+    <div 
+      data-street={streetName}
+      style={{
+        padding: '16px',
+        color: '#333333',
+        fontWeight: 600,
+        minWidth: '250px',
+        fontFamily: "'Sarabun', 'Noto Sans Thai', sans-serif",
+        borderRadius: '12px'
+      }}
+    >
       <strong style={{
         fontSize: '18px',
         display: 'block',
-        marginBottom: '8px',
+        marginBottom: '12px',
         color: '#10B981'
       }}>
         {getTranslatedIntersection(streetName, language) || streetName}
       </strong>
+      
+      {/* Action buttons */}
       <div style={{
-        color: '#555555',
-        fontSize: '14px',
         display: 'flex',
-        alignItems: 'center',
-        gap: '6px'
+        flexDirection: 'column',
+        gap: '8px',
+        marginTop: '12px'
       }}>
-        <BiSolidCctv size={16} color="#10B981" />
-        <span>{translations.map.cctv[language]}</span>
+        {/* Add CCTV Camera button */}
+        {onAddCamera && (
+          <button
+            onClick={(e) => {
+              e.preventDefault();
+              onAddCamera(streetName);
+            }}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '8px 12px',
+              backgroundColor: '#10B981',
+              color: 'white',
+              border: 'none',
+              borderRadius: '6px',
+              fontSize: '14px',
+              fontWeight: '500',
+              cursor: 'pointer',
+              transition: 'all 0.2s',
+              fontFamily: "'Sarabun', 'Noto Sans Thai', sans-serif"
+            }}
+            onMouseOver={(e) => {
+              e.currentTarget.style.backgroundColor = '#059669';
+            }}
+            onMouseOut={(e) => {
+              e.currentTarget.style.backgroundColor = '#10B981';
+            }}
+          >
+            <BiSolidCctv size={16} />
+            <span>{language === 'th' ? 'เพิ่มกล้องวงจรปิด' : 'Add CCTV Camera'}</span>
+          </button>
+        )}
       </div>
     </div>
   );

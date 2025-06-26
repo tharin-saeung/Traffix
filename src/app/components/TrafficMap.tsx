@@ -6,6 +6,7 @@ import translations from "../i18n/translations";
 import { BiSolidCctv } from "react-icons/bi";
 import { renderToString } from "react-dom/server";
 import { BANGKOK_STREETS, getTranslatedIntersection, GOOGLE_MAPS_API_KEY } from "../data/dashboard-data";
+import InfoWindowContent from "./InfoWindowContent";
 
 interface TrafficMapProps {
   apiKey?: string;
@@ -14,6 +15,7 @@ interface TrafficMapProps {
   style?: React.CSSProperties;
   onStreetSelect?: (street: string) => void;
   selectedStreet?: string;
+  onAddCamera?: (intersectionName: string) => void;
 }
 
 // Define custom overlay interface for street name labels
@@ -23,11 +25,12 @@ interface OverlayWithDiv extends google.maps.OverlayView {
 
 export default function TrafficMap({ 
   apiKey = GOOGLE_MAPS_API_KEY, 
-  center = { lat: 13.7214, lng: 100.5265 }, 
-  zoom = 15.25, 
+  center = { lat: 13.718, lng: 100.53 }, 
+  zoom = 14.9, 
   style,
   onStreetSelect,
-  selectedStreet 
+  selectedStreet,
+  onAddCamera
 }: TrafficMapProps) {  
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<google.maps.Map | null>(null);
@@ -344,34 +347,44 @@ export default function TrafficMap({
         // Set map last to ensure all methods are defined before calling onAdd
         labelOverlay.setMap(map);
         streetOverlays.push(labelOverlay);        // Create info window for clicks
+        // Create info window with interactive content
+        const createInfoWindowContent = (streetName: string) => {
+          return renderToString(
+            <InfoWindowContent 
+              streetName={streetName} 
+              language={language}
+              onAddCamera={() => {}} // This will be replaced with actual handler
+            />
+          );
+        };
+
         const infoWindow = new window.google.maps.InfoWindow({
-          content: `<div style="
-            padding: 16px; 
-            color: #333333; 
-            font-weight: 600; 
-            min-width: 200px;
-            font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
-            border-radius: 12px;
-          ">
-            <strong style="
-              font-size: 18px;
-              display: block;
-              margin-bottom: 5px;
-              color: #10B981;
-            ">${getTranslatedIntersection(street.name, language) || street.name}</strong>
-            <span style="
-              color: #555555; 
-              font-size: 14px;
-              display: flex;
-              align-items: center;
-            ">              ${renderToString(
-                <BiSolidCctv style={{ marginRight: '5px', width: '16px', height: '16px', color: '#10B981' }} />
-              )}
-              ${translations.map.cctv[language]}
-            </span>
-          </div>`,
+          content: createInfoWindowContent(street.name),
           disableAutoPan: false,
           pixelOffset: new window.google.maps.Size(0, -5)
+        });
+
+        // Add event listener for when the info window content is ready
+        infoWindow.addListener('domready', () => {
+          // Find the button using the data-street attribute
+          const infoWindowElement = document.querySelector(`[data-street="${street.name}"]`);
+          if (infoWindowElement) {
+            const addCameraBtn = infoWindowElement.querySelector('button');
+            if (addCameraBtn && onAddCamera) {
+              // Remove any existing listeners
+              addCameraBtn.replaceWith(addCameraBtn.cloneNode(true));
+              const newBtn = infoWindowElement.querySelector('button');
+              if (newBtn) {
+                newBtn.addEventListener('click', (e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onAddCamera(street.name);
+                  // Close the info window after adding camera
+                  infoWindow.close();
+                });
+              }
+            }
+          }
         });
         
         // Improved click handling for immediate response
@@ -520,7 +533,7 @@ export default function TrafficMap({
 
   return (
     <div style={{ position: "relative", width: "100%", height: "100%" }}>
-      <div ref={mapRef} style={{ width: "100%", height: "100%", minHeight: 450, borderRadius: 12, ...style }} />
+      <div ref={mapRef} style={{ width: "100%", height: "100%", minHeight: 640, borderRadius: 12, ...style }} />
       
       {/* GPS Controls */}
       <div style={{ 

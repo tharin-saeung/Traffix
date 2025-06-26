@@ -56,8 +56,9 @@ export const useTimers = (): UseTimersReturn => {
   const deleteTimer = useCallback((id: string) => {
     setTimers(prev => {
       const filtered = prev.filter(timer => timer.id !== id);
-      if (filtered.length <= 1) return filtered; // Do nothing if only one remains
-      // Renumber IDs and names
+      if (filtered.length === 0) return filtered; // No timers left
+      
+      // Always renumber remaining timers to maintain sequential IDs
       return filtered.map((timer, idx) => ({
         ...timer,
         id: `timer-${idx + 1}`,

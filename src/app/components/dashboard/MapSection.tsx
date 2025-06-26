@@ -4,24 +4,29 @@ import TrafficMap from '../TrafficMap';
 import { useLanguage } from '../../context/LanguageContext';
 import translations from '../../i18n/translations';
 import { BANGKOK_STREETS, getTranslatedIntersection } from '../../data/dashboard-data';
+import { Card } from '../ui';
 
 interface MapSectionProps {
   selectedStreet: string;
   handleStreetSelect: (street: string) => void;
+  onAddCamera?: (intersectionName: string) => void;
 }
 
 // Memoized Map Component to prevent re-renders when timer changes
 const MemoizedTrafficMap = React.memo(({ 
   onStreetSelect, 
-  selectedStreet 
+  selectedStreet,
+  onAddCamera
 }: { 
   onStreetSelect?: (street: string) => void; 
-  selectedStreet?: string; 
+  selectedStreet?: string;
+  onAddCamera?: (intersectionName: string) => void;
 }) => {
   return (
     <TrafficMap 
       onStreetSelect={onStreetSelect}
       selectedStreet={selectedStreet}
+      onAddCamera={onAddCamera}
     />
   );
 }, (prevProps, nextProps) => {
@@ -31,14 +36,20 @@ const MemoizedTrafficMap = React.memo(({
 
 MemoizedTrafficMap.displayName = 'MemoizedTrafficMap';
 
-const MapSection: React.FC<MapSectionProps> = ({ selectedStreet, handleStreetSelect }) => {
+const MapSection: React.FC<MapSectionProps> = ({ 
+  selectedStreet, 
+  handleStreetSelect, 
+  onAddCamera 
+}) => {
   const { language } = useLanguage();
+  
   return (
-    <div className="bg-white rounded-lg p-3 lg:p-4 shadow-sm flex-1 min-h-0">
-      <div className="h-full w-full bg-gray-100 rounded-lg overflow-hidden relative min-h-[550px] xl:min-h-[600px]">
+    <Card padding="sm" className="h-full">
+      <div className="h-full w-full bg-gray-100 rounded-lg overflow-hidden relative">
         <MemoizedTrafficMap 
           onStreetSelect={handleStreetSelect}
           selectedStreet={selectedStreet}
+          onAddCamera={onAddCamera}
         />
         
         {/* Street Selector Overlay */}        
@@ -57,7 +68,7 @@ const MapSection: React.FC<MapSectionProps> = ({ selectedStreet, handleStreetSel
           </select>
         </div>
       </div>
-    </div>
+    </Card>
   );
 };
 

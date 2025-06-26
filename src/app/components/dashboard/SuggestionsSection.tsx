@@ -1,70 +1,177 @@
 "use client";
-import React from 'react';
-import { AlertTriangle, MapPin, Clock, X } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { AlertTriangle, MapPin, Clock, TrendingUp, Zap, Info } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import translations from '../../i18n/translations';
-import { useData } from '../../hooks/useData';
-import config from '../../config';
-import LoadingSpinner from '../ui/LoadingSpinner';
+import { Card, SectionHeader, SuggestionCard } from '../ui';
+import { BANGKOK_STREETS, getTranslatedIntersection } from '../../data/dashboard-data';
 
-const SuggestionsSection: React.FC = () => {
+interface Suggestion {
+  id: string;
+  type: 'traffic-optimization' | 'signal-timing' | 'route-suggestion' | 'maintenance' | 'general';
+  priority: 'low' | 'medium' | 'high' | 'critical';
+  intersection?: string;
+  template: {
+    th: string;
+    en: string;
+  };
+  data?: Record<string, any>;
+}
+
+interface SuggestionsSectionProps {
+  selectedIntersection?: string;
+  trafficData?: Record<string, any>;
+  onAddCamera?: (intersectionName: string) => void;
+}
+
+const SuggestionSection: React.FC<SuggestionsSectionProps> = ({ 
+  selectedIntersection,
+  trafficData = {},
+  onAddCamera
+}) => {
   const { language } = useLanguage();
-  const { suggestions, loading, dismissSuggestion } = useData({
-    enableRealtime: config.ui.enableRealtime,
-    fallbackMode: config.api.fallbackMode
-  });
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
 
-  // Helper function to render icon based on category
-  const renderIcon = (category: string) => {
-    switch(category) {
+  // Template suggestions based on intersection data
+  const suggestionTemplates: Suggestion[] = [
+    {
+      id: 'optimize-timing',
+      type: 'signal-timing',
+      priority: 'medium',
+      template: {
+        th: 'พิจารณาปรับเวลาไฟแดงที่ {intersection} เพื่อลดการจราจรติดขัด ปัจจุบันเหลือ {timeRemaining} วินาที',
+        en: 'Consider optimizing signal timing at {intersection} to reduce congestion. Currently {timeRemaining} seconds remaining'
+      }
+    },
+    {
+      id: 'peak-hour-adjustment',
+      type: 'traffic-optimization',
+      priority: 'high',
+      template: {
+        th: 'แนะนำให้ปรับช่วงเวลาเร่งด่วนที่ {intersection} เพื่อรองรับการจราจรหนาแน่น',
+        en: 'Recommend adjusting peak hour timings at {intersection} to handle heavy traffic flow'
+      }
+    },
+    {
+      id: 'route-alternative',
+      type: 'route-suggestion',
+      priority: 'medium',
+      template: {
+        th: 'พบการจราจรหนาแน่นที่ {intersection} - แนะนำเส้นทางทางเลือกผ่านถนนข้างเคียง',
+        en: 'Heavy traffic detected at {intersection} - suggest alternative routes via nearby streets'
+      }
+    },
+    {
+      id: 'signal-maintenance',
+      type: 'maintenance',
+      priority: 'critical',
+      template: {
+        th: 'ตรวจพบสัญญาณไฟเหลืองนานผิดปกติที่ {intersection} - ต้องการการตรวจสอบ',
+        en: 'Unusual yellow signal duration detected at {intersection} - requires inspection'
+      }
+    },
+    {
+      id: 'cctv-suggestion',
+      type: 'general',
+      priority: 'low',
+      template: {
+        th: 'พิจารณาติดตั้งกล้องวงจรปิดเพิ่มเติมที่ {intersection} เพื่อการตรวจสอบที่ดีขึ้น',
+        en: 'Consider installing additional CCTV cameras at {intersection} for better monitoring'
+      }
+    }
+  ];
+
+  // Generate suggestions based on current data
+  useEffect(() => {
+    const generateSuggestions = () => {
+      const newSuggestions: Suggestion[] = [];
+      
+      // If no intersection selected, show general suggestions
+      if (!selectedIntersection) {
+        newSuggestions.push({
+          ...suggestionTemplates[4], // CCTV suggestion
+          id: `general-${Date.now()}`,
+          intersection: BANGKOK_STREETS[Math.floor(Math.random() * BANGKOK_STREETS.length)].name
+        });
+        newSuggestions.push({
+          ...suggestionTemplates[0], // Timing optimization
+          id: `timing-${Date.now()}`,
+          intersection: BANGKOK_STREETS[Math.floor(Math.random() * BANGKOK_STREETS.length)].name,
+          data: { timeRemaining: Math.floor(Math.random() * 30) + 15 }
+        });
+      } else {
+        // Generate suggestions for selected intersection
+        const randomSuggestions = suggestionTemplates
+          .sort(() => Math.random() - 0.5)
+          .slice(0, Math.floor(Math.random() * 3) + 1);
+          
+        randomSuggestions.forEach((template, index) => {
+          newSuggestions.push({
+            ...template,
+            id: `${selectedIntersection}-${template.type}-${Date.now()}-${index}`,
+            intersection: selectedIntersection,
+            data: { 
+              timeRemaining: Math.floor(Math.random() * 45) + 15,
+              trafficLevel: ['light', 'moderate', 'heavy'][Math.floor(Math.random() * 3)]
+            }
+          });
+        });
+      }
+      
+      setSuggestions(newSuggestions);
+    };
+
+    generateSuggestions();
+    
+    // Refresh suggestions every 30 seconds
+    const interval = setInterval(generateSuggestions, 30000);
+    return () => clearInterval(interval);
+  }, [selectedIntersection]);
+
+  // Helper function to render appropriate icon
+  const renderIcon = (type: string) => {
+    switch(type) {
       case 'traffic-optimization':
-      case 'location':
-        return <MapPin className="w-4 h-4" />;
-      case 'timing':
-      case 'schedule':
-      default:
+        return <TrendingUp className="w-4 h-4" />;
+      case 'signal-timing':
         return <Clock className="w-4 h-4" />;
-    }
-  };
-
-  // Helper function to get priority color
-  const getPriorityColor = (priority: string) => {
-    switch(priority) {
-      case 'critical':
-        return 'border-red-200 bg-red-50';
-      case 'high':
-        return 'border-orange-200 bg-orange-50';
-      case 'medium':
-        return 'border-yellow-100 bg-white';
-      case 'low':
+      case 'route-suggestion':
+        return <MapPin className="w-4 h-4" />;
+      case 'maintenance':
+        return <AlertTriangle className="w-4 h-4" />;
+      case 'general':
       default:
-        return 'border-blue-100 bg-blue-50';
+        return <Info className="w-4 h-4" />;
     }
   };
 
-  const handleDismiss = async (suggestionId: string) => {
-    if (config.features.enableSuggestionDismissal) {
-      await dismissSuggestion(suggestionId);
+  // Fill template with actual data
+  const fillTemplate = (suggestion: Suggestion): string => {
+    let text = suggestion.template[language];
+    
+    if (suggestion.intersection) {
+      const translatedIntersection = getTranslatedIntersection(suggestion.intersection, language);
+      text = text.replace('{intersection}', translatedIntersection);
     }
+    
+    if (suggestion.data?.timeRemaining) {
+      text = text.replace('{timeRemaining}', suggestion.data.timeRemaining.toString());
+    }
+    
+    return text;
   };
-  // Show loading state
-  if (loading) {
-    return (
-      <div className="bg-yellow-50 rounded-lg p-5 lg:p-6 shadow-sm border border-yellow-200">
-        <h3 className="font-bold mb-5 flex items-center gap-3 text-yellow-800 text-lg">
-          <AlertTriangle className="w-6 h-6 text-yellow-600" />
-          {translations.suggestions.title[language]}
-        </h3>
-        <LoadingSpinner className="h-16" text={language === 'th' ? 'กำลังโหลดข้อเสนอแนะ...' : 'Loading suggestions...'} />
-      </div>
-    );
-  }
+
+  const handleDismiss = (suggestionId: string) => {
+    setSuggestions(prev => prev.filter(s => s.id !== suggestionId));
+  };
+
   return (
-    <div className="bg-yellow-50 rounded-lg p-5 lg:p-6 shadow-sm border border-yellow-200">
-      <h3 className="font-bold mb-5 flex items-center gap-3 text-yellow-800 text-lg">
-        <AlertTriangle className="w-6 h-6 text-yellow-600" />
-        {translations.suggestions.title[language]}
-      </h3>
+    <Card variant="yellow" border>
+      <SectionHeader
+        title={translations.suggestions.title[language]}
+        icon={<AlertTriangle className="w-6 h-6 text-yellow-600" />}
+        variant="yellow"
+      />
       <div className="space-y-4">
         {suggestions.length === 0 ? (
           <div className="bg-white rounded-lg p-4 lg:p-5 text-base shadow-sm border border-yellow-100">
@@ -77,45 +184,23 @@ const SuggestionsSection: React.FC = () => {
           </div>
         ) : (
           suggestions.map((suggestion) => (
-            <div 
-              key={suggestion.id} 
-              className={`${getPriorityColor(suggestion.priority)} rounded-lg p-4 lg:p-5 text-base shadow-sm hover:shadow-md transition-shadow cursor-pointer border relative group`}
-            >
-              <div className="flex items-start gap-4">
-                <div className="text-yellow-600 mt-1 flex-shrink-0">
-                  {renderIcon(suggestion.category)}
-                </div>
-                <div className="flex-1">
-                  <h4 className="text-gray-800 font-semibold mb-1">
-                    {suggestion.title[language]}
-                  </h4>
-                  <p className="text-gray-700 leading-relaxed">
-                    {suggestion.description[language]}
-                  </p>
-                  {suggestion.actionRequired && (
-                    <div className="mt-2">
-                      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                        {language === 'th' ? 'ต้องดำเนินการ' : 'Action Required'}
-                      </span>
-                    </div>
-                  )}
-                </div>
-                {config.features.enableSuggestionDismissal && (
-                  <button
-                    onClick={() => handleDismiss(suggestion.id)}
-                    className="opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded-full hover:bg-gray-200 flex-shrink-0"
-                    title={language === 'th' ? 'ปิดข้อเสนอแนะ' : 'Dismiss suggestion'}
-                  >
-                    <X className="w-4 h-4 text-gray-500 hover:text-gray-700" />
-                  </button>
-                )}
-              </div>
-            </div>
+            <SuggestionCard
+              key={suggestion.id}
+              text={fillTemplate(suggestion)}
+              icon={renderIcon(suggestion.type)}
+              priority={suggestion.priority}
+              onDismiss={() => handleDismiss(suggestion.id)}
+              onClick={suggestion.type === 'general' && suggestion.intersection && onAddCamera ? () => {
+                onAddCamera(suggestion.intersection!);
+                handleDismiss(suggestion.id);
+              } : undefined}
+              dismissible={true}
+            />
           ))
         )}
       </div>
-    </div>
+    </Card>
   );
 };
 
-export default SuggestionsSection;
+export default SuggestionSection;

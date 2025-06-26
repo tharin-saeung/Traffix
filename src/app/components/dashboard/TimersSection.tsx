@@ -4,6 +4,7 @@ import { Clock, Plus } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import translations from '../../i18n/translations';
 import TimerDisplay, { Timer } from './TimerDisplay';
+import { Card, SectionHeader, Button } from '../ui';
 
 interface TimersSectionProps {
   timers: Timer[];
@@ -25,20 +26,22 @@ const TimersSection: React.FC<TimersSectionProps> = ({
   const { language } = useLanguage();
 
   return (
-    <div className="bg-blue-50 rounded-lg p-5 lg:p-6 shadow-sm border border-blue-200">
-      <div className="flex items-center justify-between mb-5">
-        <h3 className="font-bold flex items-center gap-3 text-blue-800 text-lg">
-          <Clock className="w-6 h-6 text-blue-600" />
-          {translations.timers.title[language]}
-        </h3>
-        <button
-          onClick={addTimer}
-          className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md flex items-center gap-2 text-sm font-semibold shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          {translations.timers.addTimer[language]}
-        </button>
-      </div>
+    <Card variant="blue" border>
+      <SectionHeader
+        title={translations.timers.title[language]}
+        icon={<Clock className="w-6 h-6 text-blue-600" />}
+        variant="blue"
+        action={
+          <Button
+            onClick={addTimer}
+            variant="primary"
+            size="sm"
+            icon={<Plus className="w-4 h-4" />}
+          >
+            {translations.timers.addTimer[language]}
+          </Button>
+        }
+      />
       <div className="space-y-4">
         {timers.length === 0 ? (
           <div className="text-center py-5 text-gray-500 text-base">
@@ -57,7 +60,7 @@ const TimersSection: React.FC<TimersSectionProps> = ({
           ))
         )}
       </div>
-    </div>
+    </Card>
   );
 };
 

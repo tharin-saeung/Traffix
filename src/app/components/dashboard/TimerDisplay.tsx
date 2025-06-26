@@ -1,8 +1,9 @@
 "use client";
 import React, { useMemo } from "react";
-import { Play, Square, X } from "lucide-react";
+import { Play, Square } from "lucide-react";
 import { useLanguage } from "../../context/LanguageContext";
 import translations from "../../i18n/translations";
+import { Card, Button, CloseButton } from "../ui";
 
 export interface Timer {
   id: string;
@@ -31,49 +32,37 @@ const TimerDisplay = React.memo(({ timer, onStart, onStop, onDelete, onReset }: 
   }, [timer.milliseconds]);
   
   return (
-    <div className="bg-white rounded-lg p-4 shadow-sm border border-gray-200">
+    <Card>
       <div className="flex items-center justify-between mb-3">
         <h4 className="text-base font-semibold text-gray-800">{timer.name}</h4>
-        <button
+        <CloseButton
           onClick={() => onDelete(timer.id)}
-          className="text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
+          variant="danger"
           title={translations.timers.delete[language]}
-        >
-          <X className="w-5 h-5" />
-        </button>
+        />
       </div>
       <div className="text-xl font-mono font-bold text-gray-900 bg-gray-50 px-4 py-3 rounded-md border border-gray-200 text-center mb-4">
         {formatTime}
       </div>
       <div className="flex gap-3">
-        <button
+        <Button
           onClick={() => timer.isRunning ? onStop(timer.id) : onStart(timer.id)}
-          className={`flex-1 px-4 py-2 rounded-md flex items-center justify-center gap-2 font-semibold cursor-pointer shadow-sm hover:shadow-md transition-all duration-200 text-sm ${
-            timer.isRunning 
-              ? "bg-red-500 hover:bg-red-600 text-white" 
-              : "bg-green-500 hover:bg-green-600 text-white"
-          }`}
+          variant={timer.isRunning ? 'danger' : 'success'}
+          size="sm"
+          fullWidth
+          icon={timer.isRunning ? <Square className="w-4 h-4" /> : <Play className="w-4 h-4" />}
         >
-          {timer.isRunning ? (
-            <>
-              <Square className="w-4 h-4" />
-              {translations.timers.stop[language]}
-            </>
-          ) : (
-            <>
-              <Play className="w-4 h-4" />
-              {translations.timers.start[language]}
-            </>
-          )}
-        </button>
-        <button
+          {timer.isRunning ? translations.timers.stop[language] : translations.timers.start[language]}
+        </Button>
+        <Button
           onClick={() => onReset(timer.id)}
-          className="px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-md text-sm font-semibold cursor-pointer shadow-sm hover:shadow-md transition-all duration-200"
+          variant="secondary"
+          size="sm"
         >
           {translations.timers.reset[language]}
-        </button>
+        </Button>
       </div>
-    </div>
+    </Card>
   );
 });
 

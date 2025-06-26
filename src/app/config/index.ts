@@ -46,10 +46,10 @@ const defaultConfig: AppConfig = {
   map: {
     apiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '',
     defaultCenter: {
-      lat: 13.722,
-      lng: 100.5265,
+      lat: 13.718,
+      lng: 100.53,
     },
-    defaultZoom: 15.2,
+    defaultZoom: 14.9,
     updateInterval: 30000,
   },
   ui: {
