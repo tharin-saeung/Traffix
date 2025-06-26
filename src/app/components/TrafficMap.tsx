@@ -37,55 +37,55 @@ export default function TrafficMap({
   const userLocationMarkerRef = useRef<google.maps.Marker | null>(null);
   const activeInfoWindowRef = useRef<google.maps.InfoWindow | null>(null);
   const markersRef = useRef<Map<string, google.maps.Marker>>(new Map());
-  const [userLocation, setUserLocation] = useState<google.maps.LatLngLiteral | null>(null);
-  const [locationError, setLocationError] = useState<string | null>(null);
+  const [userLocation/*, setUserLocation*/] = useState<google.maps.LatLngLiteral | null>(null);
+  const [locationError/*, setLocationError*/] = useState<string | null>(null);
   const { language } = useLanguage();
   
-  // Get user's current location
-  const getCurrentLocation = useCallback(() => {
-    if (!navigator.geolocation) {
-      setLocationError(translations.map.locationErrors.notSupported[language]);
-      return;
-    }
+  // Get user's current location (DISABLED: Billing not enabled)
+  // const getCurrentLocation = useCallback(() => {
+  //   if (!navigator.geolocation) {
+  //     setLocationError(translations.map.locationErrors.notSupported[language]);
+  //     return;
+  //   }
 
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const coords = {
-          lat: position.coords.latitude,
-          lng: position.coords.longitude
-        };
-        setUserLocation(coords);
-        setLocationError(null);
+  //   navigator.geolocation.getCurrentPosition(
+  //     (position) => {
+  //       const coords = {
+  //         lat: position.coords.latitude,
+  //         lng: position.coords.longitude
+  //       };
+  //       setUserLocation(coords);
+  //       setLocationError(null);
         
-        // Add marker for user location
-        if (mapInstanceRef.current && userLocationMarkerRef.current) {
-          userLocationMarkerRef.current.setPosition(coords);
-          userLocationMarkerRef.current.setVisible(true);
-        }
-      },
-      (error) => {
-        switch (error.code) {
-          case error.PERMISSION_DENIED:
-            setLocationError(translations.map.locationErrors.denied[language]);
-            break;
-          case error.POSITION_UNAVAILABLE:
-            setLocationError(translations.map.locationErrors.unavailable[language]);
-            break;
-          case error.TIMEOUT:
-            setLocationError(translations.map.locationErrors.timeout[language]);
-            break;
-          default:
-            setLocationError(translations.map.locationErrors.unknown[language]);
-            break;
-        }
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 600000 // 10 minutes
-      }
-    );
-  }, [language]);
+  //       // Add marker for user location
+  //       if (mapInstanceRef.current && userLocationMarkerRef.current) {
+  //         userLocationMarkerRef.current.setPosition(coords);
+  //         userLocationMarkerRef.current.setVisible(true);
+  //       }
+  //     },
+  //     (error) => {
+  //       switch (error.code) {
+  //         case error.PERMISSION_DENIED:
+  //           setLocationError(translations.map.locationErrors.denied[language]);
+  //           break;
+  //         case error.POSITION_UNAVAILABLE:
+  //           setLocationError(translations.map.locationErrors.unavailable[language]);
+  //           break;
+  //         case error.TIMEOUT:
+  //           setLocationError(translations.map.locationErrors.timeout[language]);
+  //           break;
+  //         default:
+  //           setLocationError(translations.map.locationErrors.unknown[language]);
+  //           break;
+  //       }
+  //     },
+  //     {
+  //       enableHighAccuracy: true,
+  //       timeout: 10000,
+  //       maximumAge: 600000 // 10 minutes
+  //     }
+  //   );
+  // }, [language]);
   
   // Pan to selected street with proper centering and trigger marker click
   const panToStreet = useCallback((streetName: string) => {
@@ -174,7 +174,7 @@ export default function TrafficMap({
       });
       
       // Get user location on map load
-      getCurrentLocation();
+      // getCurrentLocation();
       
       // Add street markers with CCTV pin design
       BANGKOK_STREETS.forEach((street) => {        // Create pin with BiSolidCctv icon
@@ -465,14 +465,14 @@ export default function TrafficMap({
         }
         
         // Remove user location marker
-        if (userLocationMarkerRef.current) {
-          try {
-            userLocationMarkerRef.current.setMap(null);
-            userLocationMarkerRef.current = null;
-          } catch (error) {
-            console.error("Error removing user location marker:", error);
-          }
-        }
+        // if (userLocationMarkerRef.current) {
+        //   try {
+        //     userLocationMarkerRef.current.setMap(null);
+        //     userLocationMarkerRef.current = null;
+        //   } catch (error) {
+        //     console.error("Error removing user location marker:", error);
+        //   }
+        // }
         
         // Remove all street overlays
         streetOverlays.forEach(overlay => {
@@ -484,15 +484,15 @@ export default function TrafficMap({
         });
       }
     };
-  }, [apiKey, center, zoom, getCurrentLocation, onStreetSelect, language]);
+  }, [apiKey, center, zoom, /* getCurrentLocation*/ onStreetSelect, language, onAddCamera]);
 
   // Update user location marker visibility
-  useEffect(() => {
-    if (userLocation && userLocationMarkerRef.current) {
-      userLocationMarkerRef.current.setPosition(userLocation);
-      userLocationMarkerRef.current.setVisible(true);
-    }
-  }, [userLocation]);
+  // useEffect(() => {
+  //   if (userLocation && userLocationMarkerRef.current) {
+  //     userLocationMarkerRef.current.setPosition(userLocation);
+  //     userLocationMarkerRef.current.setVisible(true);
+  //   }
+  // }, [userLocation]);
     // Effect to trigger map redraw when language changes to update street name labels
   useEffect(() => {
     if (mapInstanceRef.current) {
@@ -545,7 +545,7 @@ export default function TrafficMap({
         gap: "10px" 
       }}>
         <button
-          onClick={getCurrentLocation}
+          // onClick={getCurrentLocation}
           style={{
             backgroundColor: "#ffffff",
             border: "2px solid #e5e7eb",
@@ -630,7 +630,7 @@ export default function TrafficMap({
               <div style={{ lineHeight: "1.5" }}>{locationError}</div>
             </div>
             <button
-              onClick={getCurrentLocation}
+              // onClick={getCurrentLocation}
               style={{
                 backgroundColor: "#10B981",
                 color: "white",

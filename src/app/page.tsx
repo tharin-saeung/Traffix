@@ -50,7 +50,7 @@ export default function Home() {
     setSelectedStreet(streetName);
   };
 
-  const handleIntersectionClick = (intersectionName: string, coords: { lat: number; lng: number }) => {
+  const handleIntersectionClick = (intersectionName: string) => {
     setSelectedIntersectionForSuggestions(intersectionName);
     // You could also scroll to map or focus on the intersection here
   };

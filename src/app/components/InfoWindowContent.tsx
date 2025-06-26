@@ -1,7 +1,7 @@
 import React from 'react';
 import { BiSolidCctv } from 'react-icons/bi';
 import { getTranslatedIntersection } from '../data/dashboard-data';
-import translations from '../i18n/translations';
+// import translations from '../i18n/translations';
 
 interface InfoWindowContentProps {
   streetName: string;

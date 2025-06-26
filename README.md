@@ -1,73 +1,67 @@
-# Bangkok Traffix 🚗 🚦
+# Bangkok Traffix 🚗🚦
 
 ## About
 
-🌆 **Bangkok Traffix** is a real-time traffic management dashboard designed to monitor and optimize traffic flow in Bangkok. The system provides live camera feeds, interactive maps, timing tools, and intelligent suggestions to help traffic controllers make informed decisions.
+Bangkok Traffix is a dashboard for watching and managing traffic in Bangkok. You can see the map, CCTV cameras, timers, and traffic light status. The app supports both Thai and English.
 
-### Key Features
-
-- 📹 **Live CCTV Feeds**: Monitor key intersections across Bangkok in real-time
-- 🗺️ **Interactive Traffic Map**: Visualize traffic density and flow patterns with smooth camera transitions
-- 🔍 **Street Overlays**: Clearly labeled streets with priority layering system
-- ⏱️ **Multiple Timers**: Track signal changes and manage traffic cycles
-- 💡 **Smart Suggestions**: AI-powered recommendations for traffic optimization
-- 📊 **Signal Status**: At-a-glance view of intersection conditions
-- 🌐 **Bilingual Support**: Full Thai and English language support
-
-## Screenshots
+## Screenshot
 
 ![Dashboard Preview](./public/dashboard-preview.png)
 
 ---
 
-## Developer Information
+## For Developers
 
-### 🚀 Getting Started
+### Getting Started
 
-This project is built with [Next.js](https://nextjs.org). To run the development server:
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Start the server:
+   ```bash
+   npm run dev
+   ```
+3. Open [http://localhost:3000](http://localhost:3000) in your browser
 
-```bash
-npm run dev
-```
+### Project Structure
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the dashboard.
+- `src/app/` - Main app code
+- `src/app/components/` - Reusable UI components
+  - `TrafficMap.tsx` - Traffic map
+  - `LanguageToggle.tsx` - Language switch button
+- `src/app/context/` - React context
+- `src/app/i18n/` - Language files
+- `public/` - Images and static files
 
-### 🛠️ Tech Stack
+### Tech Stack
 
 - **Frontend**: Next.js, React, TailwindCSS
-- **Maps**: Google Maps API with custom overlay system
-- **UI Components**: Custom-built dashboard elements
-- **Localization**: Multi-language support with Thai as primary language
-- **Typography**: Sarabun and Noto Sans Thai fonts for optimal Thai language display
+- **Maps**: Google Maps API
+- **Languages**: Thai/English (Sarabun, Noto Sans Thai fonts)
 
-### 📁 Project Structure
+### Main Features
 
-- `src/app/` - Main application code
-- `src/app/components/` - Reusable UI components
-  - `TrafficMap.tsx` - Interactive map with priority layering and smooth camera transitions
-  - `LanguageToggle.tsx` - Component for switching between Thai and English
-- `src/app/context/` - React context providers
-- `src/app/i18n/` - Internationalization resources
-- `public/` - Static assets and images
+- Watch CCTV cameras in real time
+- See traffic map with Thai/English street names
+- Use timers for traffic lights
+- See traffic light status for each intersection
+- Switch language (TH/EN) any time
+- Works on mobile and desktop
 
-### 🗺️ Map Features
+### Note
+- GPS/location feature is turned off. You can enable it after setting up Google Cloud billing.
 
-- **Priority Layering**: Manual zIndex system (1 = top, 10 = bottom) for optimal visualization
-- **Street Overlays**: Modern glassmorphism design with clear Thai/English labels
-- **Smooth Camera**: Enhanced panning and zooming for a fluid user experience
-- **Responsive UI**: Adapts to different screen sizes while maintaining readability
-- **Location Awareness**: GPS integration with permission handling
+### Docs
+- [Next.js Docs](https://nextjs.org/docs)
+- [TailwindCSS Docs](https://tailwindcss.com/docs)
+- [Google Maps API](https://developers.google.com/maps/documentation)
 
-### 📚 Additional Resources
+---
 
-- [Next.js Documentation](https://nextjs.org/docs)
-- [TailwindCSS Documentation](https://tailwindcss.com/docs)
-- [Google Maps API Reference](https://developers.google.com/maps/documentation)
+### Deploy
 
-### 🔄 Deployment
-
-This app can be easily deployed on Vercel or any other Next.js-compatible hosting platform.
-
+To build for production:
 ```bash
 npm run build
 ```
