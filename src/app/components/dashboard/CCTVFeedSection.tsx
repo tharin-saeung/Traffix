@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Camera, Plus } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 // import translations from '../../i18n/translations';
-import { Card, CameraFeed, Button, SectionHeader } from '../ui';
+import { Card, VideoWall, Button, SectionHeader } from '../ui';
 import { getTranslatedIntersection } from '../../data/dashboard-data';
 
 interface CCTVCamera {
@@ -77,16 +77,13 @@ const CCTVFeedSection: React.FC<CCTVFeedSectionProps> = ({
     setCameras(prev => prev.filter(cam => cam.id !== cameraId));
   };
 
-  // Calculate grid layout based on number of cameras
-  const getGridClass = () => {
-    const totalCameras = cameras.length;
-    if (totalCameras === 0) return 'grid-cols-1';
-    if (totalCameras === 1) return 'grid-cols-1';
-    if (totalCameras === 2) return 'grid-cols-2';
-    if (totalCameras <= 4) return 'grid-cols-2';
-    if (totalCameras <= 6) return 'grid-cols-3';
-    return 'grid-cols-4';
-  };
+  // Convert cameras to VideoWall items
+  const videoWallItems = cameras.map(camera => ({
+    id: camera.id,
+    title: camera.title,
+    location: getTranslatedIntersection(camera.location, language),
+    status: camera.status
+  }));
 
   // Show add camera placeholder when no cameras
   if (cameras.length === 0) {
@@ -155,17 +152,16 @@ const CCTVFeedSection: React.FC<CCTVFeedSectionProps> = ({
           </Button>
         }
       />
-      <div className={`grid ${getGridClass()} gap-3 lg:gap-4`}>
-        {cameras.map((camera) => (
-          <CameraFeed
-            key={camera.id}
-            title={camera.title}
-            location={getTranslatedIntersection(camera.location, language)}
-            status={camera.status}
-            onRemove={() => removeCamera(camera.id)}
-            showRemoveButton={true}
-          />
-        ))}
+      
+      {/* Fixed-size video wall container */}
+      <div className="mb-4">
+        <VideoWall
+          items={videoWallItems}
+          height="640px"
+          onItemRemove={removeCamera}
+          showRemoveButtons={true}
+          className="w-full"
+        />
       </div>
       
       {/* Show sample feeds if less than 6 cameras */}
