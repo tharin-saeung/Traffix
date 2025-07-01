@@ -56,12 +56,13 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onSwitchToLogin, onRegister
     setIsLoading(true);
 
     try {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { confirmPassword, ...registerData } = formData;
       const result = await onRegister(registerData);
       if (!result.success) {
         setError(result.error || 'Registration failed');
       }
-    } catch (err) {
+    } catch {
       setError('An unexpected error occurred');
     } finally {
       setIsLoading(false);

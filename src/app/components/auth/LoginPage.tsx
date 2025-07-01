@@ -25,7 +25,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onSwitchToRegister, onLogin }) =>
       if (!result.success) {
         setError(result.error || 'Login failed');
       }
-    } catch (err) {
+    } catch {
       setError('An unexpected error occurred');
     } finally {
       setIsLoading(false);
