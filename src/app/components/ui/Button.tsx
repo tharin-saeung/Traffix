@@ -7,12 +7,13 @@ import React from 'react';
 interface ButtonProps {
   children: React.ReactNode;
   onClick?: () => void;
-  variant?: 'primary' | 'secondary' | 'success' | 'danger' | 'warning';
+  variant?: 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'green';
   size?: 'sm' | 'md' | 'lg';
   disabled?: boolean;
   className?: string;
   icon?: React.ReactNode;
   fullWidth?: boolean;
+  type?: 'button' | 'submit' | 'reset';
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -24,6 +25,7 @@ export const Button: React.FC<ButtonProps> = ({
   className = '',
   icon,
   fullWidth = false,
+  type = 'button',
 }) => {
   const baseClasses = "inline-flex items-center justify-center font-semibold rounded-md transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md";
   
@@ -33,6 +35,7 @@ export const Button: React.FC<ButtonProps> = ({
     success: "bg-green-500 hover:bg-green-600 text-white",
     danger: "bg-red-500 hover:bg-red-600 text-white",
     warning: "bg-yellow-500 hover:bg-yellow-600 text-white",
+    green: "bg-green-600 hover:bg-green-700 text-white",
   };
   
   const sizeClasses = {
@@ -52,6 +55,7 @@ export const Button: React.FC<ButtonProps> = ({
 
   return (
     <button
+      type={type}
       className={classes}
       onClick={!disabled ? onClick : undefined}
       disabled={disabled}
