@@ -7,21 +7,87 @@ import { BANGKOK_STREETS, getSignalStatus, getTranslatedIntersection } from '../
 
 interface SignalStatusSectionProps {
   onIntersectionClick?: (intersectionName: string, coords: { lat: number; lng: number }) => void;
+  cameraLocations?: string[]; // Array of locations where cameras are active
 }
 
-const SignalStatusSection: React.FC<SignalStatusSectionProps> = ({ onIntersectionClick }) => {
+const SignalStatusSection: React.FC<SignalStatusSectionProps> = ({ 
+  onIntersectionClick,
+  cameraLocations = []
+}) => {
   const { language } = useLanguage();
-  const [signals, setSignals] = useState(() => 
-    BANGKOK_STREETS.map(street => {
-      const signalData = getSignalStatus().find(s => s.name === street.name);
+  
+  // Initialize signals based on camera locations
+  const [signals, setSignals] = useState(() => {
+    if (cameraLocations.length === 0) return [];
+    
+    return cameraLocations.map(location => {
+      const street = BANGKOK_STREETS.find(s => s.name === location);
+      const signalData = getSignalStatus().find(s => s.name === location);
+      
+      if (street) {
+        return {
+          ...street,
+          status: signalData?.status || 'green',
+          timeRemaining: signalData?.timeRemaining || Math.floor(Math.random() * 30) + 30
+        };
+      }
+      
+      // Create a basic signal for unknown locations
       return {
-        ...street,
-        status: signalData?.status || 'green',
-        timeRemaining: signalData?.timeRemaining || Math.floor(Math.random() * 30) + 30
+        name: location,
+        lat: 13.7563, // Default Bangkok coordinates
+        lng: 100.5018,
+        status: 'green',
+        timeRemaining: Math.floor(Math.random() * 30) + 30
       };
-    })
-  );
-  const [loading/*, setLoading*/] = useState(false);
+    });
+  });
+  const [loading] = useState(false);
+
+  // Update signals when camera locations change
+  useEffect(() => {
+    if (cameraLocations.length === 0) {
+      setSignals([]);
+      return;
+    }
+
+    setSignals(prevSignals => {
+      // Get current signal locations
+      const currentLocations = prevSignals.map(s => s.name);
+      
+      // Add new signals for camera locations that don't have signals yet
+      const newSignals = cameraLocations.filter(location => 
+        !currentLocations.includes(location)
+      ).map(location => {
+        const street = BANGKOK_STREETS.find(s => s.name === location);
+        const signalData = getSignalStatus().find(s => s.name === location);
+        
+        if (street) {
+          return {
+            ...street,
+            status: signalData?.status || 'green',
+            timeRemaining: signalData?.timeRemaining || Math.floor(Math.random() * 30) + 30
+          };
+        }
+        
+        // Create a basic signal for unknown locations
+        return {
+          name: location,
+          lat: 13.7563, // Default Bangkok coordinates
+          lng: 100.5018,
+          status: 'green' as const,
+          timeRemaining: Math.floor(Math.random() * 30) + 30
+        };
+      });
+
+      // Remove signals for camera locations that no longer exist
+      const filteredSignals = prevSignals.filter(signal => 
+        cameraLocations.includes(signal.name)
+      );
+
+      return [...filteredSignals, ...newSignals];
+    });
+  }, [cameraLocations]);
 
   // Simulate real-time updates
   useEffect(() => {
@@ -86,10 +152,36 @@ const SignalStatusSection: React.FC<SignalStatusSectionProps> = ({ onIntersectio
     );
   }
 
+  // Show empty state when no camera locations
+  if (signals.length === 0) {
+    return (
+      <Card variant="gray">
+        <SectionHeader
+          title={translations.signalStatus.title[language]}
+          variant="gray"
+        />
+        <div className="text-center py-8">
+          <div className="w-12 h-12 mx-auto mb-4 bg-gray-300 rounded-full flex items-center justify-center">
+            <div className="w-6 h-6 bg-gray-400 rounded-full"></div>
+          </div>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">
+            {language === 'th' ? 'ไม่มีสัญญาณไฟจราจร' : 'No Traffic Signals'}
+          </h3>
+          <p className="text-gray-500 text-sm">
+            {language === 'th' 
+              ? 'เพิ่มกล้องวงจรปิดเพื่อดูสัญญาณไฟจราจรสำหรับจุดนั้น'
+              : 'Add CCTV cameras to see traffic signals for those locations'
+            }
+          </p>
+        </div>
+      </Card>
+    );
+  }
+
   return (
     <Card variant="gray">
       <SectionHeader
-        title={translations.signalStatus.title[language]}
+        title={`${translations.signalStatus.title[language]} (${signals.length})`}
         variant="gray"
       />
       <div className="space-y-3 lg:space-y-4">

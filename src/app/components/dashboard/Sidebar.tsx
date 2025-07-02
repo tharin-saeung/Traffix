@@ -7,6 +7,7 @@ import { Camera, Map, Menu, LogOut } from 'lucide-react';
 import translations from '../../i18n/translations';
 
 interface SidebarProps {
+  activeTab: string;
   setActiveTab: (tab: string) => void;
 }
 

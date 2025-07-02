@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from 'next/navigation';
 import LanguageToggle from "../components/LanguageToggle";
 import { useLanguage } from "../context/LanguageContext";
@@ -24,6 +24,7 @@ export default function DashboardPage() {
   const [selectedStreet, setSelectedStreet] = useState<string>("");
   const [selectedIntersectionForSuggestions, setSelectedIntersectionForSuggestions] = useState<string>("");
   const [addCameraFromMap, setAddCameraFromMap] = useState<string>("");
+  const [cameraLocations, setCameraLocations] = useState<string[]>([]);
   const { language } = useLanguage();
   const { isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
@@ -71,6 +72,11 @@ export default function DashboardPage() {
     // Clear the trigger after a short delay
     setTimeout(() => setAddCameraFromMap(""), 100);
   };
+
+  // Handle camera location updates from CCTV section
+  const handleCameraLocationsUpdate = useCallback((locations: string[]) => {
+    setCameraLocations(locations);
+  }, []);
 
   // Show loading state
   if (isLoading) {
@@ -139,6 +145,7 @@ export default function DashboardPage() {
               mockupFeeds={getMockCCTVFeeds(language)}
               onAddCamera={handleAddCamera}
               addCameraFromMap={addCameraFromMap}
+              onCameraLocationsUpdate={handleCameraLocationsUpdate}
             />
           </div>
           {/* Map Section */}            
@@ -154,15 +161,16 @@ export default function DashboardPage() {
         {/* Right Sidebar - Timers, Suggestions and Signal Status */}
         <div className="w-full lg:w-[33%] p-4 pl-2 lg:p-6 lg:pl-3 flex-shrink-0">
           <div className="space-y-5 lg:space-y-7">
-            {/* Signal Status */}
-            <SignalStatusSection 
-              onIntersectionClick={handleIntersectionClick}
-            />
-
             {/* Suggestions */}
             <SuggestionsSection 
               selectedIntersection={selectedIntersectionForSuggestions}
               onAddCamera={handleAddCamera}
+            />
+
+            {/* Signal Status */}
+            <SignalStatusSection 
+              onIntersectionClick={handleIntersectionClick}
+              cameraLocations={cameraLocations}
             />
             
             {/* Timers Section */}

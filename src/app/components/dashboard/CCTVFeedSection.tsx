@@ -17,12 +17,14 @@ interface CCTVFeedSectionProps {
   mockupFeeds?: CCTVCamera[];
   onAddCamera?: (intersectionName: string) => void;
   addCameraFromMap?: string; // New prop to trigger adding camera from map
+  onCameraLocationsUpdate?: (locations: string[]) => void; // Callback for camera location updates
 }
 
 const CCTVFeedSection: React.FC<CCTVFeedSectionProps> = ({ 
   mockupFeeds = [], 
   /*onAddCamera,*/
-  addCameraFromMap
+  addCameraFromMap,
+  onCameraLocationsUpdate
 }) => {
   const { language } = useLanguage();
   const [cameras, setCameras] = useState<CCTVCamera[]>([]);
@@ -68,6 +70,14 @@ const CCTVFeedSection: React.FC<CCTVFeedSectionProps> = ({
       }
     }
   }, [addCameraFromMap, mockupFeeds, language]);
+
+  // Notify parent component when camera locations change
+  React.useEffect(() => {
+    if (onCameraLocationsUpdate) {
+      const locations = cameras.map(camera => camera.location);
+      onCameraLocationsUpdate(locations);
+    }
+  }, [cameras]); // Remove onCameraLocationsUpdate from dependencies to prevent infinite loop
 
   const addCamera = (cameraData: CCTVCamera) => {
     setCameras(prev => [...prev, cameraData]);
