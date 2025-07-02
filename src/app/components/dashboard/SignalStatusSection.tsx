@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect } from 'react';
+import { PiTrafficSignalFill, PiTrafficSignal } from "react-icons/pi";
 import { useLanguage } from '../../context/LanguageContext';
 import translations from '../../i18n/translations';
 import { Card, SectionHeader, StatusIndicator, LoadingSpinner } from '../ui';
@@ -142,9 +143,10 @@ const SignalStatusSection: React.FC<SignalStatusSectionProps> = ({
   // Show loading state
   if (loading) {
     return (
-      <Card variant="gray">
+      <Card variant="gray" border>
         <SectionHeader
           title={translations.signalStatus.title[language]}
+          icon={<PiTrafficSignalFill className="w-6 h-6 text-gray-600" />}
           variant="gray"
         />
         <LoadingSpinner className="h-16" text={language === 'th' ? 'กำลังโหลดสัญญาณไฟ...' : 'Loading signals...'} />
@@ -155,19 +157,24 @@ const SignalStatusSection: React.FC<SignalStatusSectionProps> = ({
   // Show empty state when no camera locations
   if (signals.length === 0) {
     return (
-      <Card variant="gray">
+      <Card variant="gray" border>
         <SectionHeader
           title={translations.signalStatus.title[language]}
+          icon={<PiTrafficSignalFill className="w-6 h-6 text-gray-600" />}
           variant="gray"
         />
         <div className="text-center py-8">
-          <div className="w-12 h-12 mx-auto mb-4 bg-gray-300 rounded-full flex items-center justify-center">
-            <div className="w-6 h-6 bg-gray-400 rounded-full"></div>
+          <div className="w-[100%] h-16 mx-auto mb-4 flex items-center justify-center relative">
+            <PiTrafficSignal className="w-16 h-16 text-gray-300" />
+            {/* Diagonal line through the icon */}
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="w-21 h-1.5 bg-gray-300 transform rotate-135 rounded"></div>
+            </div>
           </div>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">
+          <h3 className="text-lg font-medium text-gray-800 mb-2">
             {language === 'th' ? 'ไม่มีสัญญาณไฟจราจร' : 'No Traffic Signals'}
           </h3>
-          <p className="text-gray-500 text-sm">
+          <p className="text-gray-600 text-sm">
             {language === 'th' 
               ? 'เพิ่มกล้องวงจรปิดเพื่อดูสัญญาณไฟจราจรสำหรับจุดนั้น'
               : 'Add CCTV cameras to see traffic signals for those locations'
@@ -179,20 +186,21 @@ const SignalStatusSection: React.FC<SignalStatusSectionProps> = ({
   }
 
   return (
-    <Card variant="gray">
+    <Card variant="gray" border>
       <SectionHeader
         title={`${translations.signalStatus.title[language]} (${signals.length})`}
+        icon={<PiTrafficSignalFill className="w-6 h-6 text-gray-600" />}
         variant="gray"
       />
       <div className="space-y-3 lg:space-y-4">
         {signals.map((signal, index) => (
           <div 
             key={`signal-${index}`} 
-            className="bg-white rounded-lg p-4 flex items-center justify-between shadow-sm hover:shadow-md transition-all cursor-pointer group hover:bg-gray-50"
+            className="bg-white rounded-lg p-4 flex items-center justify-between shadow-sm hover:shadow-md transition-all cursor-pointer group hover:bg-gray-50 border border-gray-100"
             onClick={() => handleIntersectionClick(signal)}
           >
             <div className="flex-1 mr-3">
-              <span className="text-sm lg:text-base font-semibold text-gray-900 truncate block">
+              <span className="text-sm lg:text-base font-semibold text-gray-800 truncate block">
                 {getTranslatedIntersectionName(signal.name)}
               </span>
               {signal.timeRemaining && (

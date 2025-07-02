@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect } from 'react';
 import { AlertTriangle, MapPin, Clock, TrendingUp, Info } from 'lucide-react';
+import { FaLightbulb } from "react-icons/fa";
 import { useLanguage } from '../../context/LanguageContext';
 import translations from '../../i18n/translations';
 import { Card, SectionHeader, SuggestionCard } from '../ui';
@@ -169,15 +170,15 @@ const SuggestionSection: React.FC<SuggestionsSectionProps> = ({
   };
 
   return (
-    <Card variant="yellow" border>
+    <Card variant="blue" border>
       <SectionHeader
         title={translations.suggestions.title[language]}
-        icon={<AlertTriangle className="w-6 h-6 text-yellow-600" />}
-        variant="yellow"
+        icon={<FaLightbulb className="w-6 h-6 text-blue-600" />}
+        variant="blue"
       />
       <div className="space-y-4">
         {suggestions.length === 0 ? (
-          <div className="bg-white rounded-lg p-4 lg:p-5 text-base shadow-sm border border-yellow-100">
+          <div className="bg-white rounded-lg p-4 lg:p-5 text-base shadow-sm border border-blue-100">
             <div className="flex items-center justify-center gap-4 text-gray-500">
               <Clock className="w-4 h-4" />
               <p className="font-medium">

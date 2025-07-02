@@ -11,11 +11,10 @@ interface SidebarProps {
   setActiveTab: (tab: string) => void;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ setActiveTab }) => {
+const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
   const { language } = useLanguage();
   const { user, logout } = useAuth();
   const router = useRouter();
-  const [activeSection, setActiveSection] = useState('cctv-section');
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   const handleLogout = () => {
@@ -35,7 +34,8 @@ const Sidebar: React.FC<SidebarProps> = ({ setActiveTab }) => {
   };
 
   const scrollToSection = (sectionId: string, tabName: string) => {
-    setActiveTab(tabName);
+    setActiveTab(tabName); // Set active tab immediately
+    
     const element = document.getElementById(sectionId);
     if (element) {
       element.scrollIntoView({ 
@@ -45,18 +45,11 @@ const Sidebar: React.FC<SidebarProps> = ({ setActiveTab }) => {
     }
   };
 
-  // Intersection Observer to track active section
+  // Simple intersection observer - only updates when not clicking
   useEffect(() => {
-    const observerOptions = {
-      rootMargin: '-20% 0px -70% 0px',
-      threshold: 0.1
-    };
-
     const observerCallback = (entries: IntersectionObserverEntry[]) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          setActiveSection(entry.target.id);
-          // Update activeTab based on section
           if (entry.target.id === 'cctv-section') {
             setActiveTab('CCTV');
           } else if (entry.target.id === 'traffic-section') {
@@ -66,7 +59,9 @@ const Sidebar: React.FC<SidebarProps> = ({ setActiveTab }) => {
       });
     };
 
-    const observer = new IntersectionObserver(observerCallback, observerOptions);
+    const observer = new IntersectionObserver(observerCallback, {
+      threshold: 1
+    });
     
     const cctvSection = document.getElementById('cctv-section');
     const trafficSection = document.getElementById('traffic-section');
@@ -74,9 +69,7 @@ const Sidebar: React.FC<SidebarProps> = ({ setActiveTab }) => {
     if (cctvSection) observer.observe(cctvSection);
     if (trafficSection) observer.observe(trafficSection);
 
-    return () => {
-      observer.disconnect();
-    };
+    return () => observer.disconnect();
   }, [setActiveTab]);
 
   const navigationItems = [
@@ -100,7 +93,7 @@ const Sidebar: React.FC<SidebarProps> = ({ setActiveTab }) => {
     } bg-green-500 text-white flex flex-col lg:h-screen flex-shrink-0 lg:sticky lg:top-0 transition-all duration-300 ease-in-out`}>
       
       {/* Header with Burger Menu */}
-      <div className={`px-2 lg:px-3 py-3 lg:py-4 ${isCollapsed ? 'lg:px-2 lg:pt-2' : ''} transition-all duration-300`}>
+      <div className={`px-2 lg:px-3 py-2 lg:py-3 ${isCollapsed ? 'lg:px-2 lg:pt-3' : ''} transition-all duration-300`}>
         {!isCollapsed ? (
           <button
             onClick={toggleSidebar}
@@ -115,7 +108,7 @@ const Sidebar: React.FC<SidebarProps> = ({ setActiveTab }) => {
           <div className="flex justify-center">
             <button
               onClick={toggleSidebar}
-              className="w-full p-2 hover:bg-green-600 rounded-lg transition-colors duration-200 flex items-center justify-center"
+              className="w-full p-2 hover:bg-green-600 rounded-lg transition-colors duration-200 flex items-center justify-center cursor-pointer"
               title="Expand sidebar"
             >
               <Menu size={24} />
@@ -129,16 +122,17 @@ const Sidebar: React.FC<SidebarProps> = ({ setActiveTab }) => {
         <div className={`px-2 lg:px-3 space-y-2 lg:space-y-3 pb-4 lg:pb-0 ${isCollapsed ? 'lg:px-2' : ''} transition-all duration-300`}>
           {navigationItems.map((item) => {
             const Icon = item.icon;
-            const isActive = activeSection === item.sectionId;
+            // Check against activeTab for immediate response to clicks
+            const isActive = activeTab === item.id;
             
             return (
               <button
                 key={item.id}
                 onClick={() => scrollToSection(item.sectionId, item.id)}
-                className={`w-full flex items-center px-2 lg:px-3 py-3 rounded-lg font-semibold cursor-pointer transition-all duration-200 text-sm lg:text-base ${
+                className={`w-full flex items-center px-2 lg:px-3 py-3 rounded-lg font-medium cursor-pointer transition-all duration-200 text-md lg:text-base ${
                   isCollapsed ? 'lg:px-2 lg:justify-center' : 'text-left'
                 } ${
-                  isActive ? "bg-green-600 shadow-lg" : "hover:bg-green-600 hover:shadow-md"
+                  isActive ? "bg-green-600 shadow-lg font-bold" : "hover:bg-green-600 hover:shadow-md hover:font-bold"
                 }`}
                 title={isCollapsed ? item.label : undefined}
               >

@@ -26,11 +26,11 @@ const TimersSection: React.FC<TimersSectionProps> = ({
   const { language } = useLanguage();
 
   return (
-    <Card variant="blue" border>
+    <Card variant="yellow" border>
       <SectionHeader
         title={translations.timers.title[language]}
-        icon={<Clock className="w-6 h-6 text-blue-600" />}
-        variant="blue"
+        icon={<Clock className="w-6 h-6 text-yellow-600" />}
+        variant="yellow"
         action={
           <Button
             onClick={addTimer}

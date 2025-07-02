@@ -77,7 +77,7 @@ const CCTVFeedSection: React.FC<CCTVFeedSectionProps> = ({
       const locations = cameras.map(camera => camera.location);
       onCameraLocationsUpdate(locations);
     }
-  }, [cameras]); // Remove onCameraLocationsUpdate from dependencies to prevent infinite loop
+  }, [cameras, onCameraLocationsUpdate]);
 
   const addCamera = (cameraData: CCTVCamera) => {
     setCameras(prev => [...prev, cameraData]);
@@ -126,7 +126,13 @@ const CCTVFeedSection: React.FC<CCTVFeedSectionProps> = ({
           }
         />
         <div className="text-center py-12">
-          <Camera className="w-16 h-16 mx-auto text-gray-300 mb-4" />
+          <div className="w-[100%] h-16 mx-auto mb-4 flex items-center justify-center relative">
+            <Camera className="w-16 h-16 text-gray-300" />
+            {/* Diagonal line through the icon */}
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="w-20 h-1.5 bg-gray-300 transform rotate-135 rounded"></div>
+            </div>
+          </div>
           <h3 className="text-lg font-medium text-gray-900 mb-2">
             {language === 'th' ? 'ไม่มีกล้องวงจรปิด' : 'No CCTV Cameras'}
           </h3>
@@ -178,10 +184,10 @@ const CCTVFeedSection: React.FC<CCTVFeedSectionProps> = ({
               {language === 'th' ? 'ลบทั้งหมด' : 'Clear All'}
             </Button>
             <Button
-              variant="success"
+              variant="primary"
               size="sm"
               onClick={scrollToMap}
-              className="bg-green-600 hover:bg-green-700 text-white"
+              className="text-white"
             >
               <Plus className="w-4 h-4 mr-1" />
               {language === 'th' ? 'เพิ่มกล้อง' : 'Add Camera'}

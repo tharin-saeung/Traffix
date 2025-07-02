@@ -264,7 +264,7 @@ export const VideoWall: React.FC<VideoWallProps> = ({
         gridItems.push(
           <div
             key={item.id}
-            className="relative bg-gray-900 rounded-md overflow-hidden group hover:ring-2 hover:ring-blue-500 transition-all cursor-pointer"
+            className="relative bg-gray-900 rounded-md overflow-hidden group hover:ring-2 hover:ring-blue-500 transition-all"
             style={{
               position: 'absolute',
               left: `${leftPosition}%`,
@@ -292,7 +292,7 @@ export const VideoWall: React.FC<VideoWallProps> = ({
               {item.location && (
                 <div className="absolute bottom-2 left-2 text-white z-30">
                   <div className="bg-black/70 rounded px-2 py-1">
-                    <span className="text-xs">{item.location}</span>
+                    <span className="text-md font-medium">{item.location}</span>
                   </div>
                 </div>
               )}
@@ -312,10 +312,10 @@ export const VideoWall: React.FC<VideoWallProps> = ({
                     e.stopPropagation();
                     onItemRemove(item.id);
                   }}
-                  className="absolute top-2 left-2 bg-black/70 rounded-full p-1 transition-all hover:bg-red-600 z-30 opacity-0 group-hover:opacity-100"
+                  className="absolute top-2 left-2 bg-black/70 rounded-full p-1 transition-all cursor-pointer hover:bg-red-600 z-30 opacity-0 group-hover:opacity-100"
                   aria-label="Remove camera feed"
                 >
-                  <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-4.5 h-4.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 </button>
