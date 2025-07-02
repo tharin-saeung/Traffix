@@ -7,11 +7,10 @@ import { Camera, Map, Menu, LogOut } from 'lucide-react';
 import translations from '../../i18n/translations';
 
 interface SidebarProps {
-  activeTab: string;
   setActiveTab: (tab: string) => void;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
+const Sidebar: React.FC<SidebarProps> = ({ setActiveTab }) => {
   const { language } = useLanguage();
   const { user, logout } = useAuth();
   const router = useRouter();
