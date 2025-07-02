@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from 'react';
-import { Camera, Plus } from 'lucide-react';
+import { Camera, Plus, Trash2 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 // import translations from '../../i18n/translations';
 import { Card, VideoWall, Button, SectionHeader } from '../ui';
@@ -77,6 +77,17 @@ const CCTVFeedSection: React.FC<CCTVFeedSectionProps> = ({
     setCameras(prev => prev.filter(cam => cam.id !== cameraId));
   };
 
+  const clearAllCameras = () => {
+    setCameras([]);
+  };
+
+  const scrollToMap = () => {
+    const mapSection = document.querySelector('[data-section="map"]') || document.getElementById('traffic-section');
+    if (mapSection) {
+      mapSection.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   // Convert cameras to VideoWall items
   const videoWallItems = cameras.map(camera => ({
     id: camera.id,
@@ -92,6 +103,17 @@ const CCTVFeedSection: React.FC<CCTVFeedSectionProps> = ({
         <SectionHeader
           title={language === 'th' ? 'กล้องวงจรปิด' : 'CCTV Feeds'}
           variant="default"
+          action={
+            <Button
+              variant="success"
+              size="sm"
+              onClick={scrollToMap}
+              className="bg-green-600 hover:bg-green-700 text-white"
+            >
+              <Plus className="w-4 h-4 mr-1" />
+              {language === 'th' ? 'เพิ่มกล้อง' : 'Add Camera'}
+            </Button>
+          }
         />
         <div className="text-center py-12">
           <Camera className="w-16 h-16 mx-auto text-gray-300 mb-4" />
@@ -135,21 +157,26 @@ const CCTVFeedSection: React.FC<CCTVFeedSectionProps> = ({
         title={`${language === 'th' ? 'กล้องวงจรปิด' : 'CCTV Feeds'} (${cameras.length})`}
         variant="default"
         action={
-          <Button
-            variant="success"
-            size="sm"
-            onClick={() => {
-              // Only scroll to map section, don't add camera
-              const mapSection = document.querySelector('[data-section="map"]');
-              if (mapSection) {
-                mapSection.scrollIntoView({ behavior: 'smooth' });
-              }
-            }}
-            className="bg-green-600 hover:bg-green-700 text-white"
-          >
-            <Plus className="w-4 h-4 mr-1" />
-            {language === 'th' ? 'เพิ่มกล้อง' : 'Add Camera'}
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              variant="danger"
+              size="sm"
+              onClick={clearAllCameras}
+              className="text-red-600 border-red-600 hover:bg-red-50"
+            >
+              <Trash2 className="w-4 h-4 mr-1" />
+              {language === 'th' ? 'ลบทั้งหมด' : 'Clear All'}
+            </Button>
+            <Button
+              variant="success"
+              size="sm"
+              onClick={scrollToMap}
+              className="bg-green-600 hover:bg-green-700 text-white"
+            >
+              <Plus className="w-4 h-4 mr-1" />
+              {language === 'th' ? 'เพิ่มกล้อง' : 'Add Camera'}
+            </Button>
+          </div>
         }
       />
       
@@ -157,7 +184,7 @@ const CCTVFeedSection: React.FC<CCTVFeedSectionProps> = ({
       <div className="mb-4">
         <VideoWall
           items={videoWallItems}
-          height="640px"
+          height="540px"
           onItemRemove={removeCamera}
           showRemoveButtons={true}
           className="w-full"

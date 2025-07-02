@@ -1,8 +1,8 @@
 // Text dictionary for Thai and English
 const translations = {
   appName: {
-    th: 'BKK TRAFFIX',
-    en: 'BKK TRAFFIX'
+    th: 'TRAFFIX',
+    en: 'TRAFFIX'
   },
   nav: {
     overview: {
@@ -12,6 +12,14 @@ const translations = {
     accident: {
       th: 'อุบัติเหตุ',
       en: 'ACCIDENT'
+    },
+    cctv: {
+      th: 'กล้องวงจรปิด',
+      en: 'CCTV'
+    },
+    traffic: {
+      th: 'แผนที่จราจร',
+      en: 'Traffic Map'
     }
   },
   feed: {
@@ -89,11 +97,11 @@ const translations = {
       en: 'Timers'
     },
     addTimer: {
-      th: 'เพิ่มนาฬิกาจับเวลา',
+      th: 'เพิ่มนาฬิกา',
       en: 'Add Timer'
     },
     noTimers: {
-      th: 'ยังไม่มีนาฬิกาจับเวลา คลิก "เพิ่มนาฬิกาจับเวลา" เพื่อสร้าง',
+      th: 'ยังไม่มีนาฬิกาจับเวลา คลิก "เพิ่มนาฬิกา" เพื่อสร้าง',
       en: 'No timers yet. Click "Add Timer" to create one.'
     },
     start: {
@@ -118,8 +126,8 @@ const translations = {
   },
   suggestions: {
     title: {
-      th: 'คำแนะนำแบบเรียลไทม์',
-      en: 'Live Suggestions'
+      th: 'คำแนะนำจาก AI',
+      en: 'AI Suggestions'
     },
     suggestions: [
       {

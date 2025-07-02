@@ -29,7 +29,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   };
 
   const classes = [
-    'flex items-center justify-between mb-4 lg:mb-5',
+    'flex items-center justify-between mb-3 lg:mb-4',
     variantClasses[variant],
     className,
   ].filter(Boolean).join(' ');

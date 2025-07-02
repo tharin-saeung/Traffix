@@ -38,7 +38,7 @@ const jersey = Jersey_15({
 });
 
 export const metadata: Metadata = {
-  title: "BKK TRAFFIX",
+  title: "TRAFFIX",
   description: "ระบบติดตามและจัดการการจราจรแบบเรียลไทม์สำหรับกรุงเทพมหานคร",
 };
 

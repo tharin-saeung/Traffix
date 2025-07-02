@@ -50,7 +50,7 @@ export const SuggestionCard: React.FC<SuggestionCardProps> = ({
         
         {/* Content */}
         <div className="flex-1">
-          <p className="text-gray-800 font-medium leading-relaxed">{text}</p>
+          <p className="text-gray-800 text-sm leading-relaxed">{text}</p>
         </div>
         
         {/* Dismiss button */}

@@ -34,7 +34,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onSwitchToRegister, onLogin }) =>
 
   const t = {
     en: {
-      title: 'BKK TRAFFIX',
+      title: 'TRAFFIX',
       subtitle: 'Bangkok Traffic Management System',
       welcome: 'Please sign in to continue',
       email: 'Email Address',
@@ -46,7 +46,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onSwitchToRegister, onLogin }) =>
       passwordPlaceholder: 'Enter your password'
     },
     th: {
-      title: 'BKK TRAFFIX',
+      title: 'TRAFFIX',
       subtitle: 'ระบบจัดการการจราจรกรุงเทพฯ',
       welcome: 'กรุณากรอกข้อมูลเพื่อเข้าสู่ระบบ',
       email: 'อีเมล',

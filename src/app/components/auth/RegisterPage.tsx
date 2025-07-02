@@ -71,7 +71,7 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onSwitchToLogin, onRegister
 
   const t = {
     en: {
-      title: 'BKK TRAFFIX',
+      title: 'TRAFFIX',
       subtitle: 'Traffic Management System',
       createAccount: 'Create Account',
       firstName: 'First Name',
@@ -91,7 +91,7 @@ const RegisterPage: React.FC<RegisterPageProps> = ({ onSwitchToLogin, onRegister
       confirmPasswordPlaceholder: 'Confirm your password'
     },
     th: {
-      title: 'BKK TRAFFIX',
+      title: 'TRAFFIX',
       subtitle: 'ระบบจัดการการจราจร',
       createAccount: 'สร้างบัญชี',
       firstName: 'ชื่อ',

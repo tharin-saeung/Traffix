@@ -20,7 +20,7 @@ import ErrorDisplay from "../components/ui/ErrorDisplay";
 import { getMockCCTVFeeds } from "../data/dashboard-data";
 
 export default function DashboardPage() {
-  const [activeTab, setActiveTab] = useState("OVERVIEW");
+  const [activeTab, setActiveTab] = useState("CCTV");
   const [selectedStreet, setSelectedStreet] = useState<string>("");
   const [selectedIntersectionForSuggestions, setSelectedIntersectionForSuggestions] = useState<string>("");
   const [addCameraFromMap, setAddCameraFromMap] = useState<string>("");
@@ -132,9 +132,9 @@ export default function DashboardPage() {
       {/* Main Content */}
       <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-y-auto">
         {/* Center Section - CCTV Feeds and Map */}
-        <div className="w-full lg:w-[55%] 2xl:flex-1 flex flex-col p-4 pr-2 lg:p-6 lg:pr-3 space-y-3 lg:space-y-4 min-h-0">
+        <div className="w-full lg:flex-1 flex flex-col p-4 pr-2 lg:p-6 lg:pr-3 space-y-3 lg:space-y-4 min-h-0">
           {/* CCTV Feed Section */}
-          <div className="flex-shrink-0">
+          <div id="cctv-section" className="flex-shrink-0">
             <CCTVFeedSection 
               mockupFeeds={getMockCCTVFeeds(language)}
               onAddCamera={handleAddCamera}
@@ -142,7 +142,7 @@ export default function DashboardPage() {
             />
           </div>
           {/* Map Section */}            
-          <div data-section="map" className="flex-1  lg:h-screen">
+          <div id="traffic-section" data-section="map" className="flex-1  lg:h-screen">
             <MapSection 
               selectedStreet={selectedStreet}
               handleStreetSelect={handleStreetSelect}
@@ -152,8 +152,19 @@ export default function DashboardPage() {
         </div>
 
         {/* Right Sidebar - Timers, Suggestions and Signal Status */}
-        <div className="w-full lg:w-[45%] xl:w-[500px] 2xl:w-[550px] p-4 pl-2 lg:p-6 lg:pl-3 flex-shrink-0">
+        <div className="w-full lg:w-[33%] p-4 pl-2 lg:p-6 lg:pl-3 flex-shrink-0">
           <div className="space-y-5 lg:space-y-7">
+            {/* Signal Status */}
+            <SignalStatusSection 
+              onIntersectionClick={handleIntersectionClick}
+            />
+
+            {/* Suggestions */}
+            <SuggestionsSection 
+              selectedIntersection={selectedIntersectionForSuggestions}
+              onAddCamera={handleAddCamera}
+            />
+            
             {/* Timers Section */}
             <TimersSection
               timers={timers}
@@ -162,17 +173,6 @@ export default function DashboardPage() {
               stopTimer={stopTimer}
               resetTimer={resetTimer}
               deleteTimer={deleteTimer}
-            />
-
-            {/* Suggestions */}
-            <SuggestionsSection 
-              selectedIntersection={selectedIntersectionForSuggestions}
-              onAddCamera={handleAddCamera}
-            />
-
-            {/* Signal Status */}
-            <SignalStatusSection 
-              onIntersectionClick={handleIntersectionClick}
             />
           </div>
         </div>
