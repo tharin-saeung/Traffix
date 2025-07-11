@@ -9,6 +9,7 @@ interface VideoWallItem {
   id: string;
   title: string;
   location?: string;
+  originalLocation?: string; // English location name for image lookup
   status?: 'online' | 'offline' | 'warning';
   content?: React.ReactNode;
 }
@@ -39,6 +40,13 @@ export const VideoWall: React.FC<VideoWallProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const lastUpdateTime = useRef<number>(0);
   const [isDragging, setIsDragging] = useState(false);
+
+  // Helper function to get mockup image path from location
+  const getMockupImagePath = (originalLocation?: string) => {
+    if (!originalLocation) return null;
+    // Convert location to match image filename format
+    return `/${originalLocation}.png`;
+  };
   const [dragInfo, setDragInfo] = useState<{
     type: 'horizontal' | 'vertical';
     index: number;
@@ -254,6 +262,7 @@ export const VideoWall: React.FC<VideoWallProps> = ({
         if (cellWidth === 0) continue;
 
         const item = items[itemIndex];
+        const imagePath = getMockupImagePath(item.originalLocation || item.location);
         
         // Calculate left position - center single camera in bottom row for 3-camera layout
         let leftPosition = colOffset;
@@ -277,16 +286,32 @@ export const VideoWall: React.FC<VideoWallProps> = ({
           >
             {/* Camera feed content */}
             <div className="w-full h-full bg-gray-800 flex items-center justify-center rounded overflow-hidden relative">
+              {/* Mockup image or placeholder */}
+              {imagePath ? (
+                <img
+                  src={imagePath}
+                  alt={item.title}
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    // Fallback to placeholder if image fails to load
+                    e.currentTarget.style.display = 'none';
+                  }}
+                />
+              ) : null}
+              
               {/* Gradient overlay */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent z-10" />
               
-              {/* Main content */}
-              {item.content || (
+              {/* Fallback placeholder when no image or image fails */}
+              {!imagePath && (
                 <div className="text-white text-center z-20">
                   <Camera className="w-6 h-6 mx-auto mb-2 text-gray-400" />
                   <p className="text-sm font-medium">{item.title}</p>
                 </div>
               )}
+              
+              {/* Main content */}
+              {item.content}
               
               {/* Location label */}
               {item.location && (

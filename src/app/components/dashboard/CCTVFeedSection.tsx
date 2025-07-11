@@ -103,6 +103,7 @@ const CCTVFeedSection: React.FC<CCTVFeedSectionProps> = ({
     id: camera.id,
     title: camera.title,
     location: getTranslatedIntersection(camera.location, language),
+    originalLocation: camera.location, // Keep original English name for image lookup
     status: camera.status
   }));
 

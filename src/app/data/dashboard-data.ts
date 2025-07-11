@@ -102,13 +102,13 @@ export const getMockCCTVFeeds = (language: 'th' | 'en' = 'en') => [
     id: 'cctv-003',
     title: `${language === 'th' ? 'กล้องวงจรปิด' : 'CCTV'} ${getTranslatedIntersection('Saint Louis', language)}`, 
     location: 'Saint Louis',
-    status: 'warning' as const
+    status: 'online' as const
   },
   {
     id: 'cctv-004',
     title: `${language === 'th' ? 'กล้องวงจรปิด' : 'CCTV'} ${getTranslatedIntersection('Sathon - Convent', language)}`,
     location: 'Sathon - Convent',
-    status: 'offline' as const
+    status: 'online' as const
   },
   {
     id: 'cctv-005',
