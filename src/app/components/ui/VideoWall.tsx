@@ -95,9 +95,19 @@ export const VideoWall: React.FC<VideoWallProps> = ({
 
   // Calculate optimal grid layout - fills space efficiently for any number of cameras
   const getOptimalLayout = useCallback((itemCount: number): GridLayout => {
-    if (itemCount === 0) return { rows: 1, cols: 1, cellSizes: [[100]] };
-    if (itemCount === 1) return { rows: 1, cols: 1, cellSizes: [[100]] };
-    if (itemCount === 2) return { rows: 1, cols: 2, cellSizes: [[50, 50]] };
+    if (itemCount === 0 || itemCount === 1) return { rows: 1, cols: 1, cellSizes: [[100]] };
+    
+    // Special case for 2 cameras: one on top, one on bottom (vertical layout)
+    if (itemCount === 2) {
+      return {
+        rows: 2,
+        cols: 1,
+        cellSizes: [
+          [100],    // Top row: 1 camera at 100% width
+          [100]     // Bottom row: 1 camera at 100% width
+        ]
+      };
+    }
     
     // Special case for 3 cameras: 2 on top, 1 centered below (2+1 layout)
     if (itemCount === 3) {
@@ -214,11 +224,27 @@ export const VideoWall: React.FC<VideoWallProps> = ({
       setLayout(prev => ({ ...prev, cellSizes: newSizes }));
       
     } else if (type === 'horizontal') {
-      // Horizontal splitter: adjust row heights
-      // For simplicity in this version, we'll skip horizontal resizing
-      // as it requires more complex row height management
-      // This can be implemented later if needed
-      console.log('Horizontal resizing not yet implemented');
+      // Horizontal splitter: adjust row heights (useful for 2-camera vertical layout)
+      const mouseY = e.clientY - rect.top;
+      const containerHeight = rect.height;
+      const newSplitPercent = (mouseY / containerHeight) * 100;
+      
+      // For 2-camera layout, we want to split the vertical space
+      if (items.length === 2 && index === 0) {
+        // Enforce minimum sizes (20% each)
+        const minSize = 20;
+        const maxSize = 80;
+        const clampedPercent = Math.max(minSize, Math.min(maxSize, newSplitPercent));
+        
+        // Create new layout with adjusted row heights
+        // We'll simulate this by adjusting the row distribution
+        // Note: This is a simplified version - for full implementation,
+        // we'd need to track row heights separately from cell sizes
+        console.log(`Horizontal resize: ${clampedPercent}% top, ${100 - clampedPercent}% bottom`);
+        
+        // For now, we'll leave this as a visual feedback only
+        // Full implementation would require tracking row heights as state
+      }
     }
   }, [isDragging, dragInfo, layout]);
 
@@ -254,6 +280,8 @@ export const VideoWall: React.FC<VideoWallProps> = ({
       
       // Special handling for 3-camera layout: center the single camera in bottom row
       const isThreeCameraBottomRow = items.length === 3 && row === 1 && rowCells.length === 1;
+      // Special handling for 2-camera layout: each camera takes full width in its row
+      const isTwoCameraLayout = items.length === 2;
       
       for (let col = 0; col < layout.cols; col++) {
         if (itemIndex >= items.length) break;
@@ -351,9 +379,11 @@ export const VideoWall: React.FC<VideoWallProps> = ({
 
         // Add vertical splitter (between columns)
         // Don't add splitter in bottom row for 3-camera layout (single centered camera)
+        // Don't add splitter for 2-camera layout (vertical layout, no columns to split)
         const shouldShowVerticalSplitter = col < layout.cols - 1 && 
           layout.cellSizes[row]?.[col + 1] > 0 && 
-          !(items.length === 3 && row === 1); // Skip splitter in bottom row for 3-camera layout
+          !(items.length === 3 && row === 1) && // Skip splitter in bottom row for 3-camera layout
+          !isTwoCameraLayout; // Skip splitter for 2-camera layout
           
         if (shouldShowVerticalSplitter) {
           gridItems.push(
@@ -384,6 +414,7 @@ export const VideoWall: React.FC<VideoWallProps> = ({
       }
       
       // Add horizontal splitter (between rows)
+      // Enable horizontal splitter for 2-camera layout and other multi-row layouts
       if (row < layout.rows - 1) {
         gridItems.push(
           <div

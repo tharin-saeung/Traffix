@@ -6,34 +6,27 @@ import config from '../config';
 
 interface UseTimersReturn {
   timers: Timer[];
-  addTimer: () => void;
   startTimer: (id: string) => void;
   stopTimer: (id: string) => void;
   resetTimer: (id: string) => void;
-  deleteTimer: (id: string) => void;
 }
 
 export const useTimers = (): UseTimersReturn => {
   const [timers, setTimers] = useState<Timer[]>([]);
   const { language } = useLanguage();
 
-  const addTimer = useCallback(() => {
-    if (!config.features.enableTimers) return;
-    
-    // Find the highest current timer id
-    const maxId = timers.length > 0
-      ? Math.max(...timers.map(t => parseInt(t.id.replace('timer-', '')) || 0))
-      : 0;
-    const newId = maxId + 1;
-    
-    const newTimer: Timer = {
-      id: `timer-${newId}`,
-      name: `${translations.timers.timer[language]} ${newId}`,
-      milliseconds: 0,
-      isRunning: false
-    };
-    setTimers(prev => [...prev, newTimer]);
-  }, [timers, language]);
+  // Initialize with a single default timer for better UX
+  useEffect(() => {
+    if (config.features.enableTimers && timers.length === 0) {
+      const defaultTimer: Timer = {
+        id: 'timer-default',
+        name: `${translations.timers.timer[language]} 1`,
+        milliseconds: 0,
+        isRunning: false
+      };
+      setTimers([defaultTimer]);
+    }
+  }, [language, timers.length]);
 
   const startTimer = useCallback((id: string) => {
     setTimers(prev => prev.map(timer => 
@@ -53,20 +46,6 @@ export const useTimers = (): UseTimersReturn => {
     ));
   }, []);
 
-  const deleteTimer = useCallback((id: string) => {
-    setTimers(prev => {
-      const filtered = prev.filter(timer => timer.id !== id);
-      if (filtered.length === 0) return filtered; // No timers left
-      
-      // Always renumber remaining timers to maintain sequential IDs
-      return filtered.map((timer, idx) => ({
-        ...timer,
-        id: `timer-${idx + 1}`,
-        name: `${translations.timers.timer[language]} ${idx + 1}`
-      }));
-    });
-  }, [language]);
-
   // Timer update effect with configurable interval
   useEffect(() => {
     const interval = setInterval(() => {
@@ -82,11 +61,9 @@ export const useTimers = (): UseTimersReturn => {
 
   return {
     timers,
-    addTimer,
     startTimer,
     stopTimer,
-    resetTimer,
-    deleteTimer
+    resetTimer
   };
 };
 

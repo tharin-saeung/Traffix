@@ -13,7 +13,6 @@ interface TrafficMapProps {
   center?: google.maps.LatLngLiteral;
   zoom?: number;
   style?: React.CSSProperties;
-  onStreetSelect?: (street: string) => void;
   selectedStreet?: string;
   onAddCamera?: (intersectionName: string) => void;
 }
@@ -25,10 +24,9 @@ interface OverlayWithDiv extends google.maps.OverlayView {
 
 export default function TrafficMap({ 
   apiKey = GOOGLE_MAPS_API_KEY, 
-  center = { lat: 13.72, lng: 100.523 }, 
-  zoom = 14.7, 
+  center = { lat: 13.718, lng: 100.523 }, 
+  zoom = 14.9, 
   style,
-  onStreetSelect,
   selectedStreet,
   onAddCamera
 }: TrafficMapProps) {  
@@ -40,6 +38,14 @@ export default function TrafficMap({
   const [userLocation/*, setUserLocation*/] = useState<google.maps.LatLngLiteral | null>(null);
   const [locationError/*, setLocationError*/] = useState<string | null>(null);
   const { language } = useLanguage();
+  
+  // Function to pan map to default center with default zoom
+  const panToCenter = useCallback(() => {
+    if (mapInstanceRef.current) {
+      mapInstanceRef.current.panTo(center);
+      mapInstanceRef.current.setZoom(zoom);
+    }
+  }, [center, zoom]);
   
   // Get user's current location (DISABLED: Billing not enabled)
   // const getCurrentLocation = useCallback(() => {
@@ -87,28 +93,34 @@ export default function TrafficMap({
   //   );
   // }, [language]);
   
-  // Pan to selected street with proper centering and trigger marker click
+  // Pan to selected street with smooth animation
   const panToStreet = useCallback((streetName: string) => {
     const street = BANGKOK_STREETS.find(s => s.name === streetName);
     if (street && mapInstanceRef.current) {
       const map = mapInstanceRef.current;
-      // First set the center
-      map.setCenter({ lat: street.lat, lng: street.lng });
-      // Then set zoom with a small delay to ensure proper centering
-      setTimeout(() => {
-        if (map) {
-          // map.setZoom(17);
-          // Pan slightly to center the pin properly
+      
+      // Check if we're already at this location to avoid unnecessary panning
+      const currentCenter = map.getCenter();
+      if (currentCenter) {
+        const currentLat = currentCenter.lat();
+        const currentLng = currentCenter.lng();
+        const distance = Math.sqrt(
+          Math.pow(currentLat - street.lat, 2) + Math.pow(currentLng - street.lng, 2)
+        );
+        
+        // Only pan if we're not already very close to the target
+        if (distance > 0.001) {
           map.panTo({ lat: street.lat, lng: street.lng });
-          
-          // Trigger the marker click to show info window consistently
-          setTimeout(() => {
-            const marker = markersRef.current.get(streetName);
-            if (marker) {
-              // Simulate a click event on the marker
-              window.google.maps.event.trigger(marker, 'click');
-            }
-          }, 200);
+        }
+      }
+      
+      // Only trigger the marker click if this is from street selector (not from marker click)
+      // Add a small delay to prevent interference with ongoing panning
+      setTimeout(() => {
+        const marker = markersRef.current.get(streetName);
+        if (marker) {
+          // Simulate a click event on the marker
+          window.google.maps.event.trigger(marker, 'click');
         }
       }, 100);
     }
@@ -143,6 +155,7 @@ export default function TrafficMap({
         streetViewControl: false,
         fullscreenControl: false,
         zoomControl: true,
+        gestureHandling: 'cooperative',
         styles: [
           {
             featureType: "poi",
@@ -224,7 +237,7 @@ export default function TrafficMap({
           div.style.backgroundColor = 'rgba(255, 255, 255, 0.92)';
           div.style.border = '1px solid rgba(0, 0, 0, 0.08)';
           div.style.borderRadius = '10px'; // More rounded rectangle
-          div.style.padding = '4px 12px';
+          div.style.padding = '4px 8px';
           div.style.fontSize = '14px';
           div.style.fontFamily = '"Sarabun", "Noto Sans Thai", sans-serif'; // Using Sarabun font
           div.style.fontWeight = '600';
@@ -272,13 +285,6 @@ export default function TrafficMap({
               }
             }
             
-            // Center the map on this marker
-            map.panTo(marker.getPosition()!);
-            
-            // Also trigger street selection
-            if (onStreetSelect) {
-              onStreetSelect(street.name);
-            }
           });
           
           // Add hover effects
@@ -295,7 +301,7 @@ export default function TrafficMap({
           // Animate in after a small delay
           setTimeout(() => {
             div.style.opacity = '1';
-          }, 50);
+          }, 100);
           
           this.div = div;
           const panes = this.getPanes();
@@ -381,20 +387,22 @@ export default function TrafficMap({
                   onAddCamera(street.name);
                   // Close the info window after adding camera
                   infoWindow.close();
+                  // Pan back to default center
+                  panToCenter();
                 });
               }
             }
           }
         });
         
-        // Improved click handling for immediate response
+                // Improved click handling for immediate response
         marker.addListener("click", () => {
           // Close any existing info windows first
           if (activeInfoWindowRef.current) {
             try {
               activeInfoWindowRef.current.close();
             } catch (error) {
-              console.error("Error closing previous info window:", error);
+              console.error("Error closing existing info window:", error);
             }
           }
           
@@ -417,13 +425,11 @@ export default function TrafficMap({
             }
           }
           
-          // Center the map on this marker
-          map.panTo(marker.getPosition()!);
-          
-          // Also trigger street selection
-          if (onStreetSelect) {
-            onStreetSelect(street.name);
+          const markerPosition = marker.getPosition();
+          if (markerPosition) {
+            map.panTo(markerPosition);
           }
+          
         });
       });      // Event handler to update all street labels when language changes
       map.addListener('idle', () => {
@@ -484,7 +490,7 @@ export default function TrafficMap({
         });
       }
     };
-  }, [apiKey, center, zoom, /* getCurrentLocation*/ onStreetSelect, language, onAddCamera]);
+  }, [apiKey, center, zoom, /* getCurrentLocation*/ , language, onAddCamera]);
 
   // Update user location marker visibility
   // useEffect(() => {
@@ -493,7 +499,7 @@ export default function TrafficMap({
   //     userLocationMarkerRef.current.setVisible(true);
   //   }
   // }, [userLocation]);
-    // Effect to trigger map redraw when language changes to update street name labels
+    // Effect to update marker titles and overlay labels when language changes
   useEffect(() => {
     if (mapInstanceRef.current) {
       try {
@@ -503,28 +509,12 @@ export default function TrafficMap({
           marker.setTitle(translatedTitle);
         });
         
+        // Simply trigger a gentle redraw of overlays without panning
         const map = mapInstanceRef.current;
-        const currCenter = map.getCenter();
-        if (currCenter) {
-          // Slight pan and bounce back to trigger redraw of overlays
-          const currLat = currCenter.lat();
-          const currLng = currCenter.lng();
-          
-          // Use requestAnimationFrame for smoother transitions
-          requestAnimationFrame(() => {
-            if (mapInstanceRef.current) {
-              // Trigger a slight pan to refresh the map
-              mapInstanceRef.current.panBy(1, 1);
-              
-              // Then pan back to original position
-              requestAnimationFrame(() => {
-                if (mapInstanceRef.current) {
-                  mapInstanceRef.current.panTo({ lat: currLat, lng: currLng });
-                }
-              });
-            }
-          });
-        }
+        
+        // Use Google Maps' built-in method to refresh overlays
+        window.google?.maps?.event?.trigger(map, 'resize');
+        
       } catch (error) {
         console.error("Error in language change effect:", error);
       }

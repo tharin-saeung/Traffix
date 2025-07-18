@@ -25,6 +25,8 @@ export default function DashboardPage() {
   const [selectedIntersectionForSuggestions, setSelectedIntersectionForSuggestions] = useState<string>("");
   const [addCameraFromMap, setAddCameraFromMap] = useState<string>("");
   const [cameraLocations, setCameraLocations] = useState<string[]>([]);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(true); // Collapsed by default
+  const [mapWidth, setMapWidth] = useState(60); // Map takes 60% width by default
   const { language } = useLanguage();
   const { isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
@@ -39,11 +41,9 @@ export default function DashboardPage() {
   // Use timer management hook
   const {
     timers,
-    addTimer,
     startTimer,
     stopTimer,
-    resetTimer,
-    deleteTimer
+    resetTimer
   } = useTimers();
   
   // Use the new data hook
@@ -78,10 +78,15 @@ export default function DashboardPage() {
     setCameraLocations(locations);
   }, []);
 
+  // Handle resizing between map and CCTV sections
+  const handleResize = useCallback((newMapWidth: number) => {
+    setMapWidth(Math.max(20, Math.min(80, newMapWidth))); // Limit between 30% and 70%
+  }, []);
+
   // Show loading state
   if (isLoading) {
     return (
-      <div className="h-screen w-screen bg-gray-100 flex items-center justify-center">
+      <div className="h-screen w-screen flex items-center justify-center" style={{ backgroundColor: 'hsl(0, 0%, 98%)' }}>
         <LoadingSpinner 
           size="lg" 
           className="h-64"
@@ -99,8 +104,8 @@ export default function DashboardPage() {
   // Show data loading state
   if (loading) {
     return (
-      <div className="h-screen w-screen bg-gray-100 flex flex-col lg:flex-row overflow-hidden">
-        <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+      <div className="h-screen w-screen flex overflow-hidden" style={{ backgroundColor: 'hsl(0, 0%, 98%)' }}>
+        <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} />
         <div className="flex-1 flex items-center justify-center">
           <LoadingSpinner 
             size="lg" 
@@ -116,8 +121,8 @@ export default function DashboardPage() {
   // Show error state
   if (error && !data) {
     return (
-      <div className="h-screen w-screen bg-gray-100 flex flex-col lg:flex-row overflow-hidden">
-        <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+      <div className="h-screen w-screen flex overflow-hidden" style={{ backgroundColor: 'hsl(0, 0%, 98%)' }}>
+        <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} />
         <div className="flex-1 flex items-center justify-center">
           <ErrorDisplay 
             error={error} 
@@ -131,16 +136,53 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="h-screen w-screen bg-gray-100 flex flex-col lg:flex-row overflow-hidden">
-      {/* Sidebar */}
-      <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
-
+    <div className="h-screen w-screen flex overflow-hidden relative" style={{ backgroundColor: 'hsl(0, 0%, 98%)' }}>
       {/* Main Content */}
-      <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-y-auto">
-        {/* Center Section - CCTV Feeds and Map */}
-        <div className="w-full lg:flex-1 flex flex-col p-4 pr-2 lg:p-6 lg:pr-3 space-y-3 lg:space-y-4 min-h-0">
-          {/* CCTV Feed Section */}
-          <div id="cctv-section" className="flex-shrink-0">
+      <div className="flex-1 flex min-h-0">
+        {/* Sidebar */}
+        <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} />
+
+        {/* Main Section - Map and CCTV Feed */}
+        <div className="flex-1 flex min-h-0">
+          {/* Map Section - Left Side */}
+          <div 
+            className="flex-shrink-0 min-h-0"
+            style={{ width: `${mapWidth}%` }}
+          >
+            <MapSection 
+              selectedStreet={selectedStreet}
+              handleStreetSelect={handleStreetSelect}
+              onAddCamera={handleAddCamera}
+            />
+          </div>
+
+          {/* Resizable Bar */}
+          <div 
+            className="w-1 bg-gray-300 hover:bg-gray-400 cursor-col-resize transition-colors flex-shrink-0"
+            onMouseDown={(e) => {
+              e.preventDefault();
+              const startX = e.clientX;
+              const startWidth = mapWidth;
+              const containerWidth = e.currentTarget.parentElement?.clientWidth || 1;
+
+              const handleMouseMove = (e: MouseEvent) => {
+                const deltaX = e.clientX - startX;
+                const deltaPercent = (deltaX / containerWidth) * 100;
+                handleResize(startWidth + deltaPercent);
+              };
+
+              const handleMouseUp = () => {
+                document.removeEventListener('mousemove', handleMouseMove);
+                document.removeEventListener('mouseup', handleMouseUp);
+              };
+
+              document.addEventListener('mousemove', handleMouseMove);
+              document.addEventListener('mouseup', handleMouseUp);
+            }}
+          />
+
+          {/* CCTV Feed Section - Right Side */}
+          <div className="flex-1 min-h-0">
             <CCTVFeedSection 
               mockupFeeds={getMockCCTVFeeds(language)}
               onAddCamera={handleAddCamera}
@@ -148,42 +190,18 @@ export default function DashboardPage() {
               onCameraLocationsUpdate={handleCameraLocationsUpdate}
             />
           </div>
-          {/* Map Section */}            
-          <div id="traffic-section" data-section="map" className="flex-1  lg:h-screen">
-            <MapSection 
-              selectedStreet={selectedStreet}
-              handleStreetSelect={handleStreetSelect}
-              onAddCamera={handleAddCamera}
-            />
-          </div>
         </div>
+      </div>
 
-        {/* Right Sidebar - Timers, Suggestions and Signal Status */}
-        <div className="w-full lg:w-[33%] p-4 pl-2 lg:p-6 lg:pl-3 flex-shrink-0">
-          <div className="space-y-5 lg:space-y-7">
-            {/* Suggestions */}
-            <SuggestionsSection 
-              selectedIntersection={selectedIntersectionForSuggestions}
-              onAddCamera={handleAddCamera}
-            />
-
-            {/* Signal Status */}
-            <SignalStatusSection 
-              onIntersectionClick={handleIntersectionClick}
-              cameraLocations={cameraLocations}
-            />
-            
-            {/* Timers Section */}
-            <TimersSection
-              timers={timers}
-              addTimer={addTimer}
-              startTimer={startTimer}
-              stopTimer={stopTimer}
-              resetTimer={resetTimer}
-              deleteTimer={deleteTimer}
-            />
-          </div>
-        </div>
+      {/* Timer Overlay - Bottom */}
+      <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-50">
+        <TimersSection
+          timers={timers}
+          startTimer={startTimer}
+          stopTimer={stopTimer}
+          resetTimer={resetTimer}
+          compact={true}
+        />
       </div>
       
       {/* Language Toggle Button */}

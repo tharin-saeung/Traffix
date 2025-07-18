@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
@@ -9,13 +9,14 @@ import translations from '../../i18n/translations';
 interface SidebarProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
+  collapsed?: boolean;
+  onToggle?: () => void;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
+const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, collapsed = false, onToggle }) => {
   const { language } = useLanguage();
   const { user, logout } = useAuth();
   const router = useRouter();
-  const [isCollapsed, setIsCollapsed] = useState(false);
 
   const handleLogout = () => {
     logout();
@@ -23,7 +24,9 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
   };
 
   const toggleSidebar = () => {
-    setIsCollapsed(!isCollapsed);
+    if (onToggle) {
+      onToggle();
+    }
   };
 
   const getDistrictName = (district: string) => {
@@ -89,12 +92,12 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
 
   return (
     <div className={`${
-      isCollapsed ? 'w-16' : 'w-full lg:w-52'
+      collapsed ? 'w-16' : 'w-full lg:w-52'
     } bg-green-500 text-white flex flex-col lg:h-screen flex-shrink-0 lg:sticky lg:top-0 transition-all duration-300 ease-in-out`}>
       
       {/* Header with Burger Menu */}
-      <div className={`px-2 lg:px-3 py-2 lg:py-3 ${isCollapsed ? 'lg:px-2 lg:pt-3' : ''} transition-all duration-300`}>
-        {!isCollapsed ? (
+      <div className={`px-2 lg:px-3 py-2 lg:py-3 ${collapsed ? 'lg:px-2 lg:pt-3' : ''} transition-all duration-300`}>
+        {!collapsed ? (
           <button
             onClick={toggleSidebar}
             className="w-full cursor-pointer hover:bg-green-600 transition-all duration-200 rounded-lg px-3 py-3 text-center"
@@ -119,7 +122,7 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
 
       {/* Navigation */}
       <nav className="flex-1">
-        <div className={`px-2 lg:px-3 space-y-2 lg:space-y-3 pb-4 lg:pb-0 ${isCollapsed ? 'lg:px-2' : ''} transition-all duration-300`}>
+        <div className={`px-2 lg:px-3 space-y-2 lg:space-y-3 pb-4 lg:pb-0 ${collapsed ? 'lg:px-2' : ''} transition-all duration-300`}>
           {navigationItems.map((item) => {
             const Icon = item.icon;
             // Check against activeTab for immediate response to clicks
@@ -130,14 +133,14 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
                 key={item.id}
                 onClick={() => scrollToSection(item.sectionId, item.id)}
                 className={`w-full flex items-center px-2 lg:px-3 py-3 rounded-lg font-medium cursor-pointer transition-all duration-200 text-md lg:text-base ${
-                  isCollapsed ? 'lg:px-2 lg:justify-center' : 'text-left'
+                  collapsed ? 'lg:px-2 lg:justify-center' : 'text-left'
                 } ${
                   isActive ? "bg-green-600 shadow-lg font-bold" : "hover:bg-green-600 hover:shadow-md hover:font-bold"
                 }`}
-                title={isCollapsed ? item.label : undefined}
+                title={collapsed ? item.label : undefined}
               >
-                <Icon size={20} className={`${isCollapsed ? '' : 'mr-3'} flex-shrink-0`} />
-                {!isCollapsed && (
+                <Icon size={20} className={`${collapsed ? '' : 'mr-3'} flex-shrink-0`} />
+                {!collapsed && (
                   <span className="transition-opacity duration-300 opacity-100">
                     {item.label}
                   </span>
@@ -149,7 +152,7 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
       </nav>
       
       {/* User Info Section - Hidden when collapsed */}
-      {user && !isCollapsed && (
+      {user && !collapsed && (
         <div className="border-t border-green-400 p-4 transition-all duration-300">
           <div className="flex items-center space-x-3 mb-3">
             <div className="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center">
@@ -177,7 +180,7 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
       )}
 
       {/* Collapsed Logout Button */}
-      {user && isCollapsed && (
+      {user && collapsed && (
         <div className="border-t border-green-400 p-2">
           <button
             onClick={handleLogout}

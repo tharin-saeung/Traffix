@@ -1,9 +1,9 @@
 "use client";
 import React, { useState } from 'react';
-import { Camera, Plus, Trash2 } from 'lucide-react';
+import { Camera } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 // import translations from '../../i18n/translations';
-import { Card, VideoWall, Button, SectionHeader } from '../ui';
+import { VideoWall } from '../ui';
 import { getTranslatedIntersection } from '../../data/dashboard-data';
 
 interface CCTVCamera {
@@ -110,23 +110,8 @@ const CCTVFeedSection: React.FC<CCTVFeedSectionProps> = ({
   // Show add camera placeholder when no cameras
   if (cameras.length === 0) {
     return (
-      <Card padding="sm">
-        <SectionHeader
-          title={language === 'th' ? 'กล้องวงจรปิด' : 'CCTV Feeds'}
-          variant="default"
-          action={
-            <Button
-              variant="success"
-              size="sm"
-              onClick={scrollToMap}
-              className="bg-green-600 hover:bg-green-700 text-white"
-            >
-              <Plus className="w-4 h-4 mr-1" />
-              {language === 'th' ? 'เพิ่มกล้อง' : 'Add Camera'}
-            </Button>
-          }
-        />
-        <div className="text-center py-12">
+      <div className="h-full w-full bg-white overflow-hidden relative">
+        <div className="text-center py-12 flex flex-col items-center justify-center h-full">
           <div className="w-[100%] h-16 mx-auto mb-4 flex items-center justify-center relative">
             <Camera className="w-16 h-16 text-gray-300" />
             {/* Diagonal line through the icon */}
@@ -143,99 +128,24 @@ const CCTVFeedSection: React.FC<CCTVFeedSectionProps> = ({
               : 'Click on map intersections to add CCTV cameras'
             }
           </p>
-          <div className="space-y-2">
-            <p className="text-sm text-gray-400">
-              {language === 'th' ? 'ฟีดตัวอย่าง:' : 'Sample feeds:'}
-            </p>
-            {mockupFeeds
-              .filter(feed => !cameras.some(cam => cam.location === feed.location))
-              .slice(0, 3)
-              .map((feed/*, index*/) => (
-                <Button
-                  key={feed.id}
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => addCamera(feed)}
-                  className="mr-2 mb-2"
-                >
-                  <Plus className="w-4 h-4 mr-1" />
-                  {feed.title}
-                </Button>
-              ))}
-          </div>
         </div>
-      </Card>
+      </div>
     );
   }
 
   return (
-    <Card padding="sm">
-      <SectionHeader
-        title={`${language === 'th' ? 'กล้องวงจรปิด' : 'CCTV Feeds'} (${cameras.length})`}
-        variant="default"
-        action={
-          <div className="flex gap-2">
-            <Button
-              variant="danger"
-              size="sm"
-              onClick={clearAllCameras}
-              className="text-red-600 border-red-600 hover:bg-red-50"
-            >
-              <Trash2 className="w-4 h-4 mr-1" />
-              {language === 'th' ? 'ลบทั้งหมด' : 'Clear All'}
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={scrollToMap}
-              className="text-white"
-            >
-              <Plus className="w-4 h-4 mr-1" />
-              {language === 'th' ? 'เพิ่มกล้อง' : 'Add Camera'}
-            </Button>
-          </div>
-        }
-      />
-      
-      {/* Fixed-size video wall container */}
-      <div className="mb-4">
+    <div className="h-full w-full bg-white overflow-hidden relative" style={{ borderRadius: '0' }}>
+      {/* Full-size video wall container */}
+      <div className="h-full w-full">
         <VideoWall
           items={videoWallItems}
-          height="540px"
+          height="100%"
           onItemRemove={removeCamera}
           showRemoveButtons={true}
-          className="w-full"
+          className="w-full h-full"
         />
       </div>
-      
-      {/* Show sample feeds if less than 6 cameras */}
-      {cameras.length < 6 && mockupFeeds.length > 0 && (
-        <div className="mt-4 pt-4 border-t border-gray-200">
-          <p className="text-sm text-gray-500 mb-2">
-            {language === 'th' ? 'ฟีดตัวอย่างที่มี:' : 'Available sample feeds:'}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {mockupFeeds
-              .filter(feed => !cameras.some(cam => cam.location === feed.location))
-              .slice(0, 6 - cameras.length)
-              .map((feed) => (
-                <Button
-                  key={feed.id}
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => addCamera({
-                    ...feed,
-                    id: `cam-${Date.now()}-${feed.id}`,
-                  })}
-                >
-                  <Plus className="w-4 h-4 mr-1" />
-                  {feed.title}
-                </Button>
-              ))}
-          </div>
-        </div>
-      )}
-    </Card>
+    </div>
   );
 };
 

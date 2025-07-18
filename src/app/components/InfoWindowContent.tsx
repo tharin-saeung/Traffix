@@ -1,5 +1,5 @@
 import React from 'react';
-import { BiSolidCctv } from 'react-icons/bi';
+import { GoPlus } from "react-icons/go";
 import { getTranslatedIntersection } from '../data/dashboard-data';
 // import translations from '../i18n/translations';
 
@@ -18,7 +18,7 @@ const InfoWindowContent: React.FC<InfoWindowContentProps> = ({
     <div 
       data-street={streetName}
       style={{
-        padding: '16px',
+        padding: '4px',
         color: '#333333',
         fontWeight: 600,
         minWidth: '250px',
@@ -71,8 +71,8 @@ const InfoWindowContent: React.FC<InfoWindowContentProps> = ({
               e.currentTarget.style.backgroundColor = '#10B981';
             }}
           >
-            <BiSolidCctv size={16} />
-            <span>{language === 'th' ? 'เพิ่มกล้องวงจรปิด' : 'Add CCTV Camera'}</span>
+            <GoPlus size={24} className='-mb-0.5' />
+            <span className='text-sm -mb-0.5'>{language === 'th' ? 'เพิ่มกล้องวงจรปิด' : 'Add CCTV Camera'}</span>
           </button>
         )}
       </div>
