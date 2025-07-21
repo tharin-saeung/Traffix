@@ -12,7 +12,7 @@ console.log('🚀 Starting Bangkok Traffic System...\n');
 const FRONTEND_DIR = resolve(__dirname);
 const BACKEND_DIR = resolve(__dirname, '..', 'bangkok-traffix-backend');
 const FRONTEND_PORT = process.env.FRONTEND_PORT || 3000;
-const BACKEND_PORT = process.env.BACKEND_PORT || 5000;
+const BACKEND_PORT = process.env.BACKEND_PORT || 5001;
 
 // Track running processes
 let frontendProcess = null;

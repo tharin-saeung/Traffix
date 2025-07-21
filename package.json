@@ -2,12 +2,13 @@
   "name": "bangkok-traffix",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "start:production": "node start-production.js"
+    "start:prod": "node start-production.js"
   },
   "dependencies": {
     "@googlemaps/js-api-loader": "^1.16.8",
