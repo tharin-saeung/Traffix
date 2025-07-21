@@ -20,7 +20,7 @@ import ErrorDisplay from "../components/ui/ErrorDisplay";
 import { getMockCCTVFeeds } from "../data/dashboard-data";
 
 export default function DashboardPage() {
-  const [activeTab, setActiveTab] = useState("CCTV");
+  const [activeTab, setActiveTab] = useState('HOME');
   const [selectedStreet, setSelectedStreet] = useState<string>("");
   // const [selectedIntersectionForSuggestions, setSelectedIntersectionForSuggestions] = useState<string>("");
   const [addCameraFromMap, setAddCameraFromMap] = useState<string>("");
