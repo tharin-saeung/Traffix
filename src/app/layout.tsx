@@ -55,9 +55,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="th" className="h-full overflow-hidden">
+    <html lang="th" className="h-full">
       <body
-        className={`${inter.variable} ${jetBrainsMono.variable} ${sarabun.variable} ${notoSansThai.variable} ${jersey.variable} antialiased font-sarabun h-full overflow-hidden`}
+        className={`${inter.variable} ${jetBrainsMono.variable} ${sarabun.variable} ${notoSansThai.variable} ${jersey.variable} antialiased font-sarabun h-full`}
         style={{ fontFamily: "'Sarabun', sans-serif" }}
       >
         <LanguageProvider>
