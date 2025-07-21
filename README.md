@@ -1,6 +1,6 @@
-# Bangkok Traffix 🚗🚦
+# Traffix 🚗🚦
 
-A police-friendly traffic dashboard for Bangkok with real-time monitoring and bilingual support.
+Traffix is traffic dashboard with real-time monitoring and AI powered suggessions specifically designed for traffic officer.
 
 ## Features
 
