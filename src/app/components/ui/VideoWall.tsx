@@ -54,6 +54,9 @@ export const VideoWall: React.FC<VideoWallProps> = ({
     startPos: number;
   } | null>(null);
 
+  // Track row heights for horizontal resizing (only used for 2-camera layout)
+  const [rowHeights, setRowHeights] = useState<number[]>([50, 50]); // Default 50/50 split
+
   // Helper function to create a grid layout with proper cell sizing
   const createLayoutGrid = useCallback((rows: number, cols: number, itemCount: number): GridLayout => {
     const cellSizes: number[][] = [];
@@ -223,30 +226,22 @@ export const VideoWall: React.FC<VideoWallProps> = ({
       
       setLayout(prev => ({ ...prev, cellSizes: newSizes }));
       
-    } else if (type === 'horizontal') {
-      // Horizontal splitter: adjust row heights (useful for 2-camera vertical layout)
+    } else if (type === 'horizontal' && items.length === 2) {
+      // Horizontal splitter: only works for 2-camera layout
       const mouseY = e.clientY - rect.top;
       const containerHeight = rect.height;
       const newSplitPercent = (mouseY / containerHeight) * 100;
       
-      // For 2-camera layout, we want to split the vertical space
-      if (items.length === 2 && index === 0) {
-        // Enforce minimum sizes (20% each)
-        const minSize = 20;
-        const maxSize = 80;
-        const clampedPercent = Math.max(minSize, Math.min(maxSize, newSplitPercent));
-        
-        // Create new layout with adjusted row heights
-        // We'll simulate this by adjusting the row distribution
-        // Note: This is a simplified version - for full implementation,
-        // we'd need to track row heights separately from cell sizes
-        console.log(`Horizontal resize: ${clampedPercent}% top, ${100 - clampedPercent}% bottom`);
-        
-        // For now, we'll leave this as a visual feedback only
-        // Full implementation would require tracking row heights as state
-      }
+      // Enforce minimum sizes (20% each, max 80%)
+      const minSize = 20;
+      const maxSize = 80;
+      const clampedPercent = Math.max(minSize, Math.min(maxSize, newSplitPercent));
+      
+      // Update row heights
+      const newRowHeights = [clampedPercent, 100 - clampedPercent];
+      setRowHeights(newRowHeights);
     }
-  }, [isDragging, dragInfo, layout]);
+  }, [isDragging, dragInfo, layout, items.length]);
 
   const handleMouseUp = useCallback(() => {
     setIsDragging(false);
@@ -301,13 +296,13 @@ export const VideoWall: React.FC<VideoWallProps> = ({
         gridItems.push(
           <div
             key={item.id}
-            className="relative bg-gray-900 rounded-md overflow-hidden group hover:ring-2 hover:ring-blue-500 transition-all"
+            className="relative bg-gray-900 rounded-md overflow-hidden group transition-all"
             style={{
               position: 'absolute',
               left: `${leftPosition}%`,
-              top: `${(row / layout.rows) * 100}%`,
+              top: isTwoCameraLayout ? `${rowHeights.slice(0, row).reduce((sum, h) => sum + h, 0)}%` : `${(row / layout.rows) * 100}%`,
               width: `${cellWidth}%`,
-              height: `${100 / layout.rows}%`,
+              height: isTwoCameraLayout ? `${rowHeights[row]}%` : `${100 / layout.rows}%`,
               padding: '2px'
             }}
             onClick={() => onItemClick?.(item)}
@@ -341,17 +336,17 @@ export const VideoWall: React.FC<VideoWallProps> = ({
               {/* Main content */}
               {item.content}
               
-              {/* Location label */}
+              {/* Location label - moved to upper left */}
               {item.location && (
-                <div className="absolute bottom-2 left-2 text-white z-30">
-                  <div className="bg-black/70 rounded px-2 py-1">
-                    <span className="text-md font-medium">{item.location}</span>
+                <div className="absolute top-2 left-2 text-white z-30">
+                  <div className="bg-black/55 rounded-md px-2.5 py-2">
+                    <span className="text-lg font-medium text-gray-100">{item.location}</span>
                   </div>
                 </div>
               )}
               
               {/* Status indicator */}
-              <div className="absolute top-2 right-2 z-30">
+              <div className="absolute top-2 right-10 z-30">
                 <div className={`w-2 h-2 rounded-full ${
                   item.status === 'online' ? 'bg-green-500' :
                   item.status === 'warning' ? 'bg-yellow-500' : 'bg-red-500'
@@ -365,7 +360,7 @@ export const VideoWall: React.FC<VideoWallProps> = ({
                     e.stopPropagation();
                     onItemRemove(item.id);
                   }}
-                  className="absolute top-2 left-2 bg-black/70 rounded-full p-1 transition-all cursor-pointer hover:bg-red-600 z-30 opacity-0 group-hover:opacity-100"
+                  className="absolute top-2 right-2 bg-black/70 rounded-full p-1 transition-all cursor-pointer hover:bg-red-600 z-30"
                   aria-label="Remove camera feed"
                 >
                   <svg className="w-4.5 h-4.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -396,9 +391,9 @@ export const VideoWall: React.FC<VideoWallProps> = ({
               }`}
               style={{
                 left: `${colOffset + cellWidth}%`,
-                top: `${(row / layout.rows) * 100}%`,
+                top: isTwoCameraLayout ? `${rowHeights.slice(0, row).reduce((sum, h) => sum + h, 0)}%` : `${(row / layout.rows) * 100}%`,
                 width: '3px',
-                height: `${100 / layout.rows}%`,
+                height: isTwoCameraLayout ? `${rowHeights[row]}%` : `${100 / layout.rows}%`,
                 marginLeft: '-1.5px'
               }}
               onMouseDown={(e) => handleMouseDown(e, 'vertical', col, row)}
@@ -413,28 +408,38 @@ export const VideoWall: React.FC<VideoWallProps> = ({
         itemIndex++;
       }
       
-      // Add horizontal splitter (between rows)
-      // Enable horizontal splitter for 2-camera layout and other multi-row layouts
+      // Add horizontal splitter (between rows) - always show but only functional for 2-camera layout
       if (row < layout.rows - 1) {
+        const is2CameraLayout = items.length === 2;
+        const topRowHeight = is2CameraLayout 
+          ? rowHeights.slice(0, row + 1).reduce((sum, h) => sum + h, 0)
+          : ((row + 1) / layout.rows) * 100;
+        
         gridItems.push(
           <div
             key={`hsplitter-${row}`}
-            className={`absolute cursor-row-resize z-40 transition-colors group ${
-              isDragging && dragInfo?.type === 'horizontal' && dragInfo?.index === row
+            className={`absolute z-40 transition-colors ${
+              is2CameraLayout ? 'cursor-row-resize group' : 'cursor-default'
+            } ${
+              isDragging && dragInfo?.type === 'horizontal' && dragInfo?.index === row && is2CameraLayout
                 ? 'bg-blue-500' 
-                : 'bg-gray-300 hover:bg-blue-400'
+                : is2CameraLayout 
+                  ? 'bg-gray-300 hover:bg-blue-400'
+                  : 'bg-gray-300'
             }`}
             style={{
               left: '0%',
-              top: `${((row + 1) / layout.rows) * 100}%`,
+              top: `${topRowHeight}%`,
               width: '100%',
               height: '3px',
               marginTop: '-1.5px'
             }}
-            onMouseDown={(e) => handleMouseDown(e, 'horizontal', row)}
+            onMouseDown={is2CameraLayout ? (e) => handleMouseDown(e, 'horizontal', row) : undefined}
           >
-            {/* Visual indicator */}
-            <div className="absolute inset-x-0 top-1/2 transform -translate-y-1/2 h-1 bg-white/50 opacity-0 group-hover:opacity-100 transition-opacity" />
+            {/* Visual indicator - only show for 2-camera layout */}
+            {is2CameraLayout && (
+              <div className="absolute inset-x-0 top-1/2 transform -translate-y-1/2 h-1 bg-white/50 opacity-0 group-hover:opacity-100 transition-opacity" />
+            )}
           </div>
         );
       }

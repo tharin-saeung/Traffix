@@ -80,7 +80,7 @@ export default function DashboardPage() {
 
   // Handle resizing between map and CCTV sections
   const handleResize = useCallback((newMapWidth: number) => {
-    setMapWidth(Math.max(20, Math.min(80, newMapWidth))); // Limit between 30% and 70%
+    setMapWidth(Math.max(40, Math.min(60, newMapWidth))); // Limit between 40% and 60%
   }, []);
 
   // Show loading state
@@ -158,7 +158,7 @@ export default function DashboardPage() {
 
           {/* Resizable Bar */}
           <div 
-            className="w-1 bg-gray-300 hover:bg-gray-400 cursor-col-resize transition-colors flex-shrink-0"
+            className="w-2 bg-gray-300 hover:bg-gray-400 cursor-col-resize transition-colors flex-shrink-0"
             onMouseDown={(e) => {
               e.preventDefault();
               const startX = e.clientX;
