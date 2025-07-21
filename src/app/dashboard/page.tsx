@@ -13,8 +13,8 @@ import Sidebar from "../components/dashboard/Sidebar";
 import CCTVFeedSection from "../components/dashboard/CCTVFeedSection";
 import MapSection from "../components/dashboard/MapSection";
 import TimersSection from "../components/dashboard/TimersSection";
-import SuggestionsSection from "../components/dashboard/SuggestionsSection";
-import SignalStatusSection from "../components/dashboard/SignalStatusSection";
+// import SuggestionsSection from "../components/dashboard/SuggestionsSection";
+// import SignalStatusSection from "../components/dashboard/SignalStatusSection";
 import LoadingSpinner from "../components/ui/LoadingSpinner";
 import ErrorDisplay from "../components/ui/ErrorDisplay";
 import { getMockCCTVFeeds } from "../data/dashboard-data";
@@ -22,9 +22,9 @@ import { getMockCCTVFeeds } from "../data/dashboard-data";
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState("CCTV");
   const [selectedStreet, setSelectedStreet] = useState<string>("");
-  const [selectedIntersectionForSuggestions, setSelectedIntersectionForSuggestions] = useState<string>("");
+  // const [selectedIntersectionForSuggestions, setSelectedIntersectionForSuggestions] = useState<string>("");
   const [addCameraFromMap, setAddCameraFromMap] = useState<string>("");
-  const [cameraLocations, setCameraLocations] = useState<string[]>([]);
+  // const [cameraLocations, setCameraLocations] = useState<string[]>([]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true); // Collapsed by default
   const [mapWidth, setMapWidth] = useState(60); // Map takes 60% width by default
   const { language } = useLanguage();
@@ -62,10 +62,10 @@ export default function DashboardPage() {
     setSelectedStreet(streetName);
   };
 
-  const handleIntersectionClick = (intersectionName: string) => {
-    setSelectedIntersectionForSuggestions(intersectionName);
-    // You could also scroll to map or focus on the intersection here
-  };
+  // const handleIntersectionClick = (intersectionName: string) => {
+  //   setSelectedIntersectionForSuggestions(intersectionName);
+  //   // You could also scroll to map or focus on the intersection here
+  // };
 
   const handleAddCamera = (intersectionName: string) => {
     setAddCameraFromMap(intersectionName);
@@ -74,9 +74,9 @@ export default function DashboardPage() {
   };
 
   // Handle camera location updates from CCTV section
-  const handleCameraLocationsUpdate = useCallback((locations: string[]) => {
-    setCameraLocations(locations);
-  }, []);
+  // const handleCameraLocationsUpdate = useCallback((locations: string[]) => {
+  //   setCameraLocations(locations);
+  // }, []);
 
   // Handle resizing between map and CCTV sections
   const handleResize = useCallback((newMapWidth: number) => {
@@ -187,7 +187,7 @@ export default function DashboardPage() {
               mockupFeeds={getMockCCTVFeeds(language)}
               onAddCamera={handleAddCamera}
               addCameraFromMap={addCameraFromMap}
-              onCameraLocationsUpdate={handleCameraLocationsUpdate}
+              // onCameraLocationsUpdate={handleCameraLocationsUpdate}
             />
           </div>
         </div>

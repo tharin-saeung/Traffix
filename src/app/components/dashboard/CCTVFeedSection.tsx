@@ -79,24 +79,24 @@ const CCTVFeedSection: React.FC<CCTVFeedSectionProps> = ({
     }
   }, [cameras, onCameraLocationsUpdate]);
 
-  const addCamera = (cameraData: CCTVCamera) => {
-    setCameras(prev => [...prev, cameraData]);
-  };
+  // const addCamera = (cameraData: CCTVCamera) => {
+  //   setCameras(prev => [...prev, cameraData]);
+  // };
 
   const removeCamera = (cameraId: string) => {
     setCameras(prev => prev.filter(cam => cam.id !== cameraId));
   };
 
-  const clearAllCameras = () => {
-    setCameras([]);
-  };
+  // const clearAllCameras = () => {
+  //   setCameras([]);
+  // };
 
-  const scrollToMap = () => {
-    const mapSection = document.querySelector('[data-section="map"]') || document.getElementById('traffic-section');
-    if (mapSection) {
-      mapSection.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  // const scrollToMap = () => {
+  //   const mapSection = document.querySelector('[data-section="map"]') || document.getElementById('traffic-section');
+  //   if (mapSection) {
+  //     mapSection.scrollIntoView({ behavior: 'smooth' });
+  //   }
+  // };
 
   // Convert cameras to VideoWall items
   const videoWallItems = cameras.map(camera => ({

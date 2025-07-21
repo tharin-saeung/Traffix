@@ -3,7 +3,7 @@ import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
-import { Camera, Map, Menu, LogOut } from 'lucide-react';
+import { House, Map, Menu, LogOut } from 'lucide-react';
 import translations from '../../i18n/translations';
 
 interface SidebarProps {
@@ -53,8 +53,8 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, collapsed = 
     const observerCallback = (entries: IntersectionObserverEntry[]) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          if (entry.target.id === 'cctv-section') {
-            setActiveTab('CCTV');
+          if (entry.target.id === 'home-section') {
+            setActiveTab('HOME');
           } else if (entry.target.id === 'traffic-section') {
             setActiveTab('TRAFFIC');
           }
@@ -66,10 +66,10 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, collapsed = 
       threshold: 1
     });
     
-    const cctvSection = document.getElementById('cctv-section');
+    const homeSection = document.getElementById('home-section');
     const trafficSection = document.getElementById('traffic-section');
     
-    if (cctvSection) observer.observe(cctvSection);
+    if (homeSection) observer.observe(homeSection);
     if (trafficSection) observer.observe(trafficSection);
 
     return () => observer.disconnect();
@@ -77,10 +77,10 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, collapsed = 
 
   const navigationItems = [
     {
-      id: 'CCTV',
-      icon: Camera,
-      label: translations.nav.cctv[language],
-      sectionId: 'cctv-section'
+      id: 'HOME',
+      icon: House,
+      label: translations.nav.home[language],
+      sectionId: 'home-section'
     },
     {
       id: 'TRAFFIC',

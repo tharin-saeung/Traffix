@@ -13,9 +13,9 @@ const translations = {
       th: 'อุบัติเหตุ',
       en: 'ACCIDENT'
     },
-    cctv: {
-      th: 'กล้องวงจรปิด',
-      en: 'CCTV'
+    home: {
+      th: 'หน้าแรก',
+      en: 'Home'
     },
     traffic: {
       th: 'แผนที่จราจร',
