@@ -10,7 +10,6 @@ interface VideoWallItem {
   title: string;
   location?: string;
   originalLocation?: string; // English location name for image lookup
-  status?: 'online' | 'offline' | 'warning';
   content?: React.ReactNode;
 }
 
@@ -53,9 +52,6 @@ export const VideoWall: React.FC<VideoWallProps> = ({
     row?: number; // Row index for vertical splitters
     startPos: number;
   } | null>(null);
-
-  // Track row heights for horizontal resizing (only used for 2-camera layout)
-  const [rowHeights, setRowHeights] = useState<number[]>([50, 50]); // Default 50/50 split
 
   // Helper function to create a grid layout with proper cell sizing
   const createLayoutGrid = useCallback((rows: number, cols: number, itemCount: number): GridLayout => {
@@ -100,14 +96,13 @@ export const VideoWall: React.FC<VideoWallProps> = ({
   const getOptimalLayout = useCallback((itemCount: number): GridLayout => {
     if (itemCount === 0 || itemCount === 1) return { rows: 1, cols: 1, cellSizes: [[100]] };
     
-    // Special case for 2 cameras: one on top, one on bottom (vertical layout)
+    // Special case for 2 cameras: side by side (horizontal layout)
     if (itemCount === 2) {
       return {
-        rows: 2,
-        cols: 1,
+        rows: 1,
+        cols: 2,
         cellSizes: [
-          [100],    // Top row: 1 camera at 100% width
-          [100]     // Bottom row: 1 camera at 100% width
+          [50, 50]    // Single row: 2 cameras at 50% width each
         ]
       };
     }
@@ -226,22 +221,11 @@ export const VideoWall: React.FC<VideoWallProps> = ({
       
       setLayout(prev => ({ ...prev, cellSizes: newSizes }));
       
-    } else if (type === 'horizontal' && items.length === 2) {
-      // Horizontal splitter: only works for 2-camera layout
-      const mouseY = e.clientY - rect.top;
-      const containerHeight = rect.height;
-      const newSplitPercent = (mouseY / containerHeight) * 100;
-      
-      // Enforce minimum sizes (20% each, max 80%)
-      const minSize = 20;
-      const maxSize = 80;
-      const clampedPercent = Math.max(minSize, Math.min(maxSize, newSplitPercent));
-      
-      // Update row heights
-      const newRowHeights = [clampedPercent, 100 - clampedPercent];
-      setRowHeights(newRowHeights);
+    } else if (type === 'horizontal') {
+      // Horizontal splitter: not used in current layouts
+      return;
     }
-  }, [isDragging, dragInfo, layout, items.length]);
+  }, [isDragging, dragInfo, layout]);
 
   const handleMouseUp = useCallback(() => {
     setIsDragging(false);
@@ -275,8 +259,6 @@ export const VideoWall: React.FC<VideoWallProps> = ({
       
       // Special handling for 3-camera layout: center the single camera in bottom row
       const isThreeCameraBottomRow = items.length === 3 && row === 1 && rowCells.length === 1;
-      // Special handling for 2-camera layout: each camera takes full width in its row
-      const isTwoCameraLayout = items.length === 2;
       
       for (let col = 0; col < layout.cols; col++) {
         if (itemIndex >= items.length) break;
@@ -300,9 +282,9 @@ export const VideoWall: React.FC<VideoWallProps> = ({
             style={{
               position: 'absolute',
               left: `${leftPosition}%`,
-              top: isTwoCameraLayout ? `${rowHeights.slice(0, row).reduce((sum, h) => sum + h, 0)}%` : `${(row / layout.rows) * 100}%`,
+              top: `${(row / layout.rows) * 100}%`,
               width: `${cellWidth}%`,
-              height: isTwoCameraLayout ? `${rowHeights[row]}%` : `${100 / layout.rows}%`,
+              height: `${100 / layout.rows}%`,
               padding: '2px'
             }}
             onClick={() => onItemClick?.(item)}
@@ -344,14 +326,6 @@ export const VideoWall: React.FC<VideoWallProps> = ({
                   </div>
                 </div>
               )}
-              
-              {/* Status indicator */}
-              <div className="absolute top-2 right-10 z-30">
-                <div className={`w-2 h-2 rounded-full ${
-                  item.status === 'online' ? 'bg-green-500' :
-                  item.status === 'warning' ? 'bg-yellow-500' : 'bg-red-500'
-                }`} />
-              </div>
 
               {/* Remove button */}
               {showRemoveButtons && onItemRemove && (
@@ -374,11 +348,10 @@ export const VideoWall: React.FC<VideoWallProps> = ({
 
         // Add vertical splitter (between columns)
         // Don't add splitter in bottom row for 3-camera layout (single centered camera)
-        // Don't add splitter for 2-camera layout (vertical layout, no columns to split)
+        // Add splitter for 2-camera layout (horizontal layout, between the two cameras)
         const shouldShowVerticalSplitter = col < layout.cols - 1 && 
           layout.cellSizes[row]?.[col + 1] > 0 && 
-          !(items.length === 3 && row === 1) && // Skip splitter in bottom row for 3-camera layout
-          !isTwoCameraLayout; // Skip splitter for 2-camera layout
+          !(items.length === 3 && row === 1); // Skip splitter in bottom row for 3-camera layout
           
         if (shouldShowVerticalSplitter) {
           gridItems.push(
@@ -391,9 +364,9 @@ export const VideoWall: React.FC<VideoWallProps> = ({
               }`}
               style={{
                 left: `${colOffset + cellWidth}%`,
-                top: isTwoCameraLayout ? `${rowHeights.slice(0, row).reduce((sum, h) => sum + h, 0)}%` : `${(row / layout.rows) * 100}%`,
+                top: `${(row / layout.rows) * 100}%`,
                 width: '3px',
-                height: isTwoCameraLayout ? `${rowHeights[row]}%` : `${100 / layout.rows}%`,
+                height: `${100 / layout.rows}%`,
                 marginLeft: '-1.5px'
               }}
               onMouseDown={(e) => handleMouseDown(e, 'vertical', col, row)}
@@ -408,25 +381,14 @@ export const VideoWall: React.FC<VideoWallProps> = ({
         itemIndex++;
       }
       
-      // Add horizontal splitter (between rows) - always show but only functional for 2-camera layout
+      // Add horizontal splitter (between rows) - not needed for 2-camera horizontal layout
       if (row < layout.rows - 1) {
-        const is2CameraLayout = items.length === 2;
-        const topRowHeight = is2CameraLayout 
-          ? rowHeights.slice(0, row + 1).reduce((sum, h) => sum + h, 0)
-          : ((row + 1) / layout.rows) * 100;
+        const topRowHeight = ((row + 1) / layout.rows) * 100;
         
         gridItems.push(
           <div
             key={`hsplitter-${row}`}
-            className={`absolute z-40 transition-colors ${
-              is2CameraLayout ? 'cursor-row-resize group' : 'cursor-default'
-            } ${
-              isDragging && dragInfo?.type === 'horizontal' && dragInfo?.index === row && is2CameraLayout
-                ? 'bg-blue-500' 
-                : is2CameraLayout 
-                  ? 'bg-gray-300 hover:bg-blue-400'
-                  : 'bg-gray-300'
-            }`}
+            className="absolute z-40 transition-colors cursor-default bg-gray-300"
             style={{
               left: '0%',
               top: `${topRowHeight}%`,
@@ -434,13 +396,7 @@ export const VideoWall: React.FC<VideoWallProps> = ({
               height: '3px',
               marginTop: '-1.5px'
             }}
-            onMouseDown={is2CameraLayout ? (e) => handleMouseDown(e, 'horizontal', row) : undefined}
-          >
-            {/* Visual indicator - only show for 2-camera layout */}
-            {is2CameraLayout && (
-              <div className="absolute inset-x-0 top-1/2 transform -translate-y-1/2 h-1 bg-white/50 opacity-0 group-hover:opacity-100 transition-opacity" />
-            )}
-          </div>
+          />
         );
       }
     }

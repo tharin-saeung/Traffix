@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect } from 'react';
-import { AlertTriangle, MapPin, Clock, TrendingUp, Info } from 'lucide-react';
+import { Clock } from 'lucide-react';
 import { FaLightbulb } from "react-icons/fa";
 import { useLanguage } from '../../context/LanguageContext';
 import translations from '../../i18n/translations';
@@ -9,7 +9,7 @@ import { BANGKOK_STREETS, getTranslatedIntersection } from '../../data/dashboard
 
 interface Suggestion {
   id: string;
-  type: 'traffic-optimization' | 'signal-timing' | 'route-suggestion' | 'maintenance' | 'general';
+  type: 'signal-timing';
   priority: 'low' | 'medium' | 'high' | 'critical';
   intersection?: string;
   template: {
@@ -17,7 +17,7 @@ interface Suggestion {
     en: string;
   };
   data?: {
-    timeRemaining?: number;
+    suggestedTime?: number;
     trafficLevel?: string;
   };
 }
@@ -25,13 +25,11 @@ interface Suggestion {
 interface SuggestionsSectionProps {
   selectedIntersection?: string;
   trafficData?: Record<string, unknown>;
-  onAddCamera?: (intersectionName: string) => void;
 }
 
 const SuggestionSection: React.FC<SuggestionsSectionProps> = ({ 
   selectedIntersection,
   // trafficData = {},
-  onAddCamera
 }) => {
   const { language } = useLanguage();
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
@@ -43,44 +41,8 @@ const SuggestionSection: React.FC<SuggestionsSectionProps> = ({
       type: 'signal-timing',
       priority: 'medium',
       template: {
-        th: 'พิจารณาปรับเวลาไฟแดงที่ {intersection} เพื่อลดการจราจรติดขัด ปัจจุบันเหลือ {timeRemaining} วินาที',
-        en: 'Consider optimizing signal timing at {intersection} to reduce congestion. Currently {timeRemaining} seconds remaining'
-      }
-    },
-    {
-      id: 'peak-hour-adjustment',
-      type: 'traffic-optimization',
-      priority: 'high',
-      template: {
-        th: 'แนะนำให้ปรับช่วงเวลาเร่งด่วนที่ {intersection} เพื่อรองรับการจราจรหนาแน่น',
-        en: 'Recommend adjusting peak hour timings at {intersection} to handle heavy traffic flow'
-      }
-    },
-    {
-      id: 'route-alternative',
-      type: 'route-suggestion',
-      priority: 'medium',
-      template: {
-        th: 'พบการจราจรหนาแน่นที่ {intersection} - แนะนำเส้นทางทางเลือกผ่านถนนข้างเคียง',
-        en: 'Heavy traffic detected at {intersection} - suggest alternative routes via nearby streets'
-      }
-    },
-    {
-      id: 'signal-maintenance',
-      type: 'maintenance',
-      priority: 'critical',
-      template: {
-        th: 'ตรวจพบสัญญาณไฟเหลืองนานผิดปกติที่ {intersection} - ต้องการการตรวจสอบ',
-        en: 'Unusual yellow signal duration detected at {intersection} - requires inspection'
-      }
-    },
-    {
-      id: 'cctv-suggestion',
-      type: 'general',
-      priority: 'low',
-      template: {
-        th: 'พิจารณาติดตั้งกล้องวงจรปิดเพิ่มเติมที่ {intersection} เพื่อการตรวจสอบที่ดีขึ้น',
-        en: 'Consider installing additional CCTV cameras at {intersection} for better monitoring'
+        th: 'พิจารณาปรับเวลาสัญญาณไฟจราจรที่ {intersection} แนะนำให้เปิดไฟเขียว {suggestedTime} วินาที',
+        en: 'Consider adjusting traffic signal timing at {intersection}. Recommended green light duration: {suggestedTime} seconds'
       }
     }
   ], []);
@@ -90,36 +52,40 @@ const SuggestionSection: React.FC<SuggestionsSectionProps> = ({
     const generateSuggestions = () => {
       const newSuggestions: Suggestion[] = [];
       
-      // If no intersection selected, show general suggestions
+      // Always show multiple intersections with signal timing suggestions
+      const numberOfSuggestions = selectedIntersection ? 3 : 6; // Show more when no specific intersection selected
+      
       if (!selectedIntersection) {
-        newSuggestions.push({
-          ...suggestionTemplates[4], // CCTV suggestion
-          id: `general-${Date.now()}`,
-          intersection: BANGKOK_STREETS[Math.floor(Math.random() * BANGKOK_STREETS.length)].name
-        });
-        newSuggestions.push({
-          ...suggestionTemplates[0], // Timing optimization
-          id: `timing-${Date.now()}`,
-          intersection: BANGKOK_STREETS[Math.floor(Math.random() * BANGKOK_STREETS.length)].name,
-          data: { timeRemaining: Math.floor(Math.random() * 30) + 15 }
-        });
-      } else {
-        // Generate suggestions for selected intersection
-        const randomSuggestions = suggestionTemplates
-          .sort(() => Math.random() - 0.5)
-          .slice(0, Math.floor(Math.random() * 3) + 1);
-          
-        randomSuggestions.forEach((template, index) => {
+        // Show suggestions for multiple random intersections
+        const shuffledStreets = [...BANGKOK_STREETS].sort(() => Math.random() - 0.5);
+        const selectedStreets = shuffledStreets.slice(0, numberOfSuggestions);
+        
+        selectedStreets.forEach((street, index) => {
+          const template = suggestionTemplates[0]; // Use the single template
           newSuggestions.push({
             ...template,
-            id: `${selectedIntersection}-${template.type}-${Date.now()}-${index}`,
-            intersection: selectedIntersection,
+            id: `general-${street.name}-${Date.now()}-${index}`,
+            intersection: street.name,
             data: { 
-              timeRemaining: Math.floor(Math.random() * 45) + 15,
+              suggestedTime: Math.floor(Math.random() * 60) + 30, // 30-90 seconds
               trafficLevel: ['light', 'moderate', 'heavy'][Math.floor(Math.random() * 3)]
             }
           });
         });
+      } else {
+        // Show suggestions only for the selected intersection (don't add more when clicked)
+        for (let i = 0; i < numberOfSuggestions; i++) {
+          const template = suggestionTemplates[0]; // Use the single template
+          newSuggestions.push({
+            ...template,
+            id: `${selectedIntersection}-${template.id}-${Date.now()}-${i}`,
+            intersection: selectedIntersection,
+            data: { 
+              suggestedTime: Math.floor(Math.random() * 60) + 30, // 30-90 seconds
+              trafficLevel: ['light', 'moderate', 'heavy'][Math.floor(Math.random() * 3)]
+            }
+          });
+        }
       }
       
       setSuggestions(newSuggestions);
@@ -127,26 +93,14 @@ const SuggestionSection: React.FC<SuggestionsSectionProps> = ({
 
     generateSuggestions();
     
-    // Refresh suggestions every 30 seconds
-    const interval = setInterval(generateSuggestions, 30000);
+    // Only refresh suggestions every 60 seconds to prevent too frequent updates
+    const interval = setInterval(generateSuggestions, 60000);
     return () => clearInterval(interval);
   }, [selectedIntersection, suggestionTemplates]);
 
   // Helper function to render appropriate icon
-  const renderIcon = (type: string) => {
-    switch(type) {
-      case 'traffic-optimization':
-        return <TrendingUp className="w-4 h-4" />;
-      case 'signal-timing':
-        return <Clock className="w-4 h-4" />;
-      case 'route-suggestion':
-        return <MapPin className="w-4 h-4" />;
-      case 'maintenance':
-        return <AlertTriangle className="w-4 h-4" />;
-      case 'general':
-      default:
-        return <Info className="w-4 h-4" />;
-    }
+  const renderIcon = () => {
+    return <Clock className="w-4 h-4" />;
   };
 
   // Fill template with actual data
@@ -158,8 +112,8 @@ const SuggestionSection: React.FC<SuggestionsSectionProps> = ({
       text = text.replace('{intersection}', translatedIntersection);
     }
     
-    if (suggestion.data?.timeRemaining) {
-      text = text.replace('{timeRemaining}', suggestion.data.timeRemaining.toString());
+    if (suggestion.data?.suggestedTime) {
+      text = text.replace('{suggestedTime}', suggestion.data.suggestedTime.toString());
     }
     
     return text;
@@ -191,13 +145,10 @@ const SuggestionSection: React.FC<SuggestionsSectionProps> = ({
             <SuggestionCard
               key={suggestion.id}
               text={fillTemplate(suggestion)}
-              icon={renderIcon(suggestion.type)}
+              icon={renderIcon()}
               priority={suggestion.priority}
               onDismiss={() => handleDismiss(suggestion.id)}
-              onClick={suggestion.type === 'general' && suggestion.intersection && onAddCamera ? () => {
-                onAddCamera(suggestion.intersection!);
-                handleDismiss(suggestion.id);
-              } : undefined}
+              onClick={undefined}
               dismissible={true}
             />
           ))

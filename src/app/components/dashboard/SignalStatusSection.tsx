@@ -8,87 +8,31 @@ import { BANGKOK_STREETS, getSignalStatus, getTranslatedIntersection } from '../
 
 interface SignalStatusSectionProps {
   onIntersectionClick?: (intersectionName: string, coords: { lat: number; lng: number }) => void;
-  cameraLocations?: string[]; // Array of locations where cameras are active
 }
 
 const SignalStatusSection: React.FC<SignalStatusSectionProps> = ({ 
-  onIntersectionClick,
-  cameraLocations = []
+  onIntersectionClick
 }) => {
   const { language } = useLanguage();
   
-  // Initialize signals based on camera locations
+  // Initialize signals with all available signals from BANGKOK_STREETS
   const [signals, setSignals] = useState(() => {
-    if (cameraLocations.length === 0) return [];
+    const allSignalData = getSignalStatus();
     
-    return cameraLocations.map(location => {
-      const street = BANGKOK_STREETS.find(s => s.name === location);
-      const signalData = getSignalStatus().find(s => s.name === location);
+    return BANGKOK_STREETS.map(street => {
+      const signalData = allSignalData.find(s => s.name === street.name);
       
-      if (street) {
-        return {
-          ...street,
-          status: signalData?.status || 'green',
-          timeRemaining: signalData?.timeRemaining || Math.floor(Math.random() * 30) + 30
-        };
-      }
-      
-      // Create a basic signal for unknown locations
       return {
-        name: location,
-        lat: 13.7563, // Default Bangkok coordinates
-        lng: 100.5018,
-        status: 'green',
-        timeRemaining: Math.floor(Math.random() * 30) + 30
+        ...street,
+        status: signalData?.status || 'green',
+        timeRemaining: signalData?.timeRemaining || Math.floor(Math.random() * 30) + 30
       };
     });
   });
   const [loading] = useState(false);
 
-  // Update signals when camera locations change
-  useEffect(() => {
-    if (cameraLocations.length === 0) {
-      setSignals([]);
-      return;
-    }
-
-    setSignals(prevSignals => {
-      // Get current signal locations
-      const currentLocations = prevSignals.map(s => s.name);
-      
-      // Add new signals for camera locations that don't have signals yet
-      const newSignals = cameraLocations.filter(location => 
-        !currentLocations.includes(location)
-      ).map(location => {
-        const street = BANGKOK_STREETS.find(s => s.name === location);
-        const signalData = getSignalStatus().find(s => s.name === location);
-        
-        if (street) {
-          return {
-            ...street,
-            status: signalData?.status || 'green',
-            timeRemaining: signalData?.timeRemaining || Math.floor(Math.random() * 30) + 30
-          };
-        }
-        
-        // Create a basic signal for unknown locations
-        return {
-          name: location,
-          lat: 13.7563, // Default Bangkok coordinates
-          lng: 100.5018,
-          status: 'green' as const,
-          timeRemaining: Math.floor(Math.random() * 30) + 30
-        };
-      });
-
-      // Remove signals for camera locations that no longer exist
-      const filteredSignals = prevSignals.filter(signal => 
-        cameraLocations.includes(signal.name)
-      );
-
-      return [...filteredSignals, ...newSignals];
-    });
-  }, [cameraLocations]);
+  // Remove the useEffect that was filtering by camera locations - we want all signals
+  // No longer needed since we show all signals
 
   // Simulate real-time updates
   useEffect(() => {
@@ -192,22 +136,22 @@ const SignalStatusSection: React.FC<SignalStatusSectionProps> = ({
         icon={<PiTrafficSignalFill className="w-6 h-6 text-gray-600" />}
         variant="gray"
       />
-      <div className="space-y-3 lg:space-y-4">
+      <div className="space-y-2 lg:space-y-3">
         {signals.map((signal, index) => (
           <div 
             key={`signal-${index}`} 
-            className="bg-white rounded-lg p-4 flex items-center justify-between shadow-sm hover:shadow-md transition-all cursor-pointer group hover:bg-gray-50 border border-gray-100"
+            className="bg-white rounded-lg px-3 py-2.5 flex items-center justify-between shadow-sm hover:shadow-md transition-all cursor-pointer group hover:bg-gray-50 border border-gray-100"
             onClick={() => handleIntersectionClick(signal)}
           >
             <div className="flex-1 mr-3">
               <span className="text-sm lg:text-base font-semibold text-gray-800 truncate block">
                 {getTranslatedIntersectionName(signal.name)}
               </span>
-              {signal.timeRemaining && (
+              {/*signal.timeRemaining && (
                 <span className="text-xs text-gray-600 block mt-1">
                   {language === 'th' ? `เหลือ ${signal.timeRemaining} วินาที` : `${signal.timeRemaining}s remaining`}
                 </span>
-              )}
+              )*/}
             </div>
             <div className="flex items-center gap-3 lg:gap-4 flex-shrink-0">
               <StatusIndicator 

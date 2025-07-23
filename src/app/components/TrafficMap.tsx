@@ -17,6 +17,12 @@ interface TrafficMapProps {
   onAddCamera?: (intersectionName: string) => void;
 }
 
+// Define interface for enhanced marker
+interface CCTVMarker extends google.maps.Marker {
+  isCCTVMarker?: boolean;
+  streetName?: string;
+}
+
 // Define custom overlay interface for street name labels
 interface OverlayWithDiv extends google.maps.OverlayView {
   div?: HTMLDivElement;
@@ -222,7 +228,11 @@ export default function TrafficMap({
           },
           optimized: false, // This helps with click responsiveness
           zIndex: 999
-        });
+        }) as CCTVMarker;
+        
+        // Add custom properties to identify this as a CCTV marker
+        marker.isCCTVMarker = true;
+        marker.streetName = street.name;
         
         // Store marker reference for programmatic access
         markersRef.current.set(street.name, marker);
@@ -256,6 +266,11 @@ export default function TrafficMap({
           // Add click handler to the label div
           div.addEventListener('click', (e) => {
             e.stopPropagation(); // Prevent event bubbling
+            
+            // Verify the associated marker is a CCTV marker
+            if (!marker.isCCTVMarker) {
+              return;
+            }
             
             // Close any existing info windows first
             if (activeInfoWindowRef.current) {
@@ -396,7 +411,17 @@ export default function TrafficMap({
         });
         
                 // Improved click handling for immediate response
-        marker.addListener("click", () => {
+        marker.addListener("click", (event: google.maps.MapMouseEvent) => {
+          // Prevent event propagation to map
+          if (event && event.stop) {
+            event.stop();
+          }
+          
+          // Verify this is our CCTV marker
+          if (!marker.isCCTVMarker) {
+            return;
+          }
+          
           // Close any existing info windows first
           if (activeInfoWindowRef.current) {
             try {
@@ -431,7 +456,23 @@ export default function TrafficMap({
           }
           
         });
-      });      // Event handler to update all street labels when language changes
+      });      // Add global map click listener to prevent info windows from other map elements
+      map.addListener('click', () => {
+        // Close any open info windows when clicking on empty map areas
+        if (activeInfoWindowRef.current) {
+          try {
+            activeInfoWindowRef.current.close();
+            activeInfoWindowRef.current = null;
+          } catch (error) {
+            console.error("Error closing info window on map click:", error);
+          }
+        }
+      });
+      
+      // Prevent default info windows from other Google Maps features
+      map.set('clickableIcons', false);
+      
+      // Event handler to update all street labels when language changes
       map.addListener('idle', () => {
         // Force redraw of all overlays
         streetOverlays.forEach((overlay) => {
@@ -490,7 +531,7 @@ export default function TrafficMap({
         });
       }
     };
-  }, [apiKey, center, zoom, /* getCurrentLocation*/ , language, onAddCamera]);
+  }, [apiKey, center, zoom, /* getCurrentLocation*/ , language, onAddCamera, panToCenter]);
 
   // Update user location marker visibility
   // useEffect(() => {

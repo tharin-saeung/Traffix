@@ -1,9 +1,9 @@
 "use client";
-import React, { useEffect } from 'react';
+import React/*, { useEffect } */ from 'react';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
-import { House, Map, Menu, LogOut, BarChart3 } from 'lucide-react';
+import { House, Menu, LogOut, BarChart3 } from 'lucide-react';
 import translations from '../../i18n/translations';
 
 interface SidebarProps {
@@ -54,45 +54,12 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, collapsed = 
     }
   };
 
-  // Simple intersection observer - only updates when not clicking
-  useEffect(() => {
-    const observerCallback = (entries: IntersectionObserverEntry[]) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          if (entry.target.id === 'home-section') {
-            setActiveTab('HOME');
-          } else if (entry.target.id === 'traffic-section') {
-            setActiveTab('TRAFFIC');
-          }
-        }
-      });
-    };
-
-    const observer = new IntersectionObserver(observerCallback, {
-      threshold: 1
-    });
-    
-    const homeSection = document.getElementById('home-section');
-    const trafficSection = document.getElementById('traffic-section');
-    
-    if (homeSection) observer.observe(homeSection);
-    if (trafficSection) observer.observe(trafficSection);
-
-    return () => observer.disconnect();
-  }, [setActiveTab]);
-
   const navigationItems = [
     {
       id: 'HOME',
       icon: House,
       label: translations.nav.home[language],
       sectionId: 'home-section'
-    },
-    {
-      id: 'TRAFFIC',
-      icon: Map,
-      label: translations.nav.traffic[language],
-      sectionId: 'traffic-section'
     },
     {
       id: 'ANALYTICS',

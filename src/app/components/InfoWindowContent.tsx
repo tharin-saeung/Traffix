@@ -14,6 +14,14 @@ const InfoWindowContent: React.FC<InfoWindowContentProps> = ({
   language, 
   onAddCamera
 }) => {
+  // Helper function to get mockup image path from street name
+  const getMockupImagePath = (streetName: string) => {
+    // Convert street name to match image filename format
+    return `/${streetName}.png`;
+  };
+
+  const imagePath = getMockupImagePath(streetName);
+
   return (
     <div 
       data-street={streetName}
@@ -26,6 +34,33 @@ const InfoWindowContent: React.FC<InfoWindowContentProps> = ({
         borderRadius: '12px'
       }}
     >
+      {/* Mockup image */}
+      <div style={{
+        marginBottom: '12px',
+        borderRadius: '8px',
+        overflow: 'hidden',
+        backgroundColor: '#f3f4f6'
+      }}>
+        <img
+          src={imagePath}
+          alt={getTranslatedIntersection(streetName, language) || streetName}
+          style={{
+            width: '100%',
+            height: '150px',
+            objectFit: 'cover',
+            display: 'block'
+          }}
+          onError={(e) => {
+            // Hide image container if image fails to load
+            const target = e.target as HTMLImageElement;
+            const container = target.parentElement;
+            if (container) {
+              container.style.display = 'none';
+            }
+          }}
+        />
+      </div>
+      
       <strong style={{
         fontSize: '18px',
         display: 'block',
