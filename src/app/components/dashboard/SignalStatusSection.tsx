@@ -34,23 +34,14 @@ const SignalStatusSection: React.FC<SignalStatusSectionProps> = ({
   // Remove the useEffect that was filtering by camera locations - we want all signals
   // No longer needed since we show all signals
 
-  // Simulate real-time updates
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSignals(prev => prev.map(signal => ({
-        ...signal,
-        timeRemaining: Math.max(0, (signal.timeRemaining || 0) - 1)
-      })));
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  // Cycle through traffic light states
+  // Simulate real-time updates - Combined both timer and state logic into single interval
   useEffect(() => {
     const interval = setInterval(() => {
       setSignals(prev => prev.map(signal => {
-        if ((signal.timeRemaining || 0) <= 0) {
+        const newTimeRemaining = Math.max(0, (signal.timeRemaining || 0) - 1);
+        
+        // Check if we need to change state
+        if (newTimeRemaining <= 0) {
           const newStatus = signal.status === 'green' ? 'yellow' : 
                            signal.status === 'yellow' ? 'red' : 'green';
           const newTime = newStatus === 'green' ? Math.floor(Math.random() * 30) + 30 :
@@ -58,7 +49,9 @@ const SignalStatusSection: React.FC<SignalStatusSectionProps> = ({
                          Math.floor(Math.random() * 20) + 15;
           return { ...signal, status: newStatus, timeRemaining: newTime };
         }
-        return signal;
+        
+        // Just update the timer
+        return { ...signal, timeRemaining: newTimeRemaining };
       }));
     }, 1000);
 

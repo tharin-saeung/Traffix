@@ -30,8 +30,8 @@ interface OverlayWithDiv extends google.maps.OverlayView {
 
 export default function TrafficMap({ 
   apiKey = GOOGLE_MAPS_API_KEY, 
-  center = { lat: 13.718, lng: 100.5206 }, 
-  zoom = 14.9, 
+  center = { lat: 13.7215, lng: 100.5305 }, 
+  zoom = 17.35, 
   style,
   selectedStreet,
   onAddCamera
@@ -471,20 +471,6 @@ export default function TrafficMap({
       
       // Prevent default info windows from other Google Maps features
       map.set('clickableIcons', false);
-      
-      // Event handler to update all street labels when language changes
-      map.addListener('idle', () => {
-        // Force redraw of all overlays
-        streetOverlays.forEach((overlay) => {
-          try {
-            if (overlay && overlay.draw && overlay.getMap()) {
-              overlay.draw();
-            }
-          } catch (error) {
-            console.error("Error redrawing overlay on idle:", error);
-          }
-        });
-      });
     })
     .catch((error) => {
       console.error("Error loading Google Maps:", error);

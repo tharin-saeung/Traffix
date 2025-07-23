@@ -80,7 +80,7 @@ export default function DashboardPage() {
 
   // Handle resizing between map and CCTV sections
   const handleResize = useCallback((newMapWidth: number) => {
-    setMapWidth(Math.max(40, Math.min(60, newMapWidth))); // Limit between 40% and 60%
+    setMapWidth(Math.max(20, Math.min(80, newMapWidth))); // Limit between 40% and 60%
   }, []);
 
   // Show loading state
