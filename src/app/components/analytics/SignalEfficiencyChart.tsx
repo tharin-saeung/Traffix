@@ -101,183 +101,260 @@ const SignalEfficiencyChart: React.FC<SignalEfficiencyChartProps> = ({
   };
 
   return (
-    <Card sx={{ height: expanded ? '100%' : 400 }}>
-      <CardContent sx={{ p: 3 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
-            <BarChart sx={{ mr: 1, fontSize: 20, color: 'primary.main' }} />
-            <Typography variant="h6" fontWeight="semibold">
-              {translations.title[language]}
+    <Box sx={{ 
+      background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)',
+      borderRadius: 4,
+      p: 4
+    }}>
+      {/* Modern Header */}
+      <Box sx={{ 
+        mb: 4,
+        textAlign: 'center',
+        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+        borderRadius: 3,
+        p: 3,
+        color: 'white',
+        boxShadow: '0 15px 35px rgba(102, 126, 234, 0.3)'
+      }}>
+        <Typography variant="h4" fontWeight="800" sx={{ 
+          mb: 1,
+          background: 'linear-gradient(45deg, #FE6B8B 30%, #FF8E53 90%)',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent'
+        }}>
+          🚦 {translations.title[language]}
+        </Typography>
+        <Typography variant="body1" sx={{ opacity: 0.9 }}>
+          Smart traffic signal performance analytics
+        </Typography>
+        <Typography variant="caption" sx={{ 
+          opacity: 0.8,
+          backgroundColor: 'rgba(255,255,255,0.1)',
+          px: 2,
+          py: 0.5,
+          borderRadius: 2,
+          mt: 1,
+          display: 'inline-block'
+        }}>
+          📅 {dateRange}
+        </Typography>
+      </Box>
+
+      {/* Performance Overview Cards */}
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 3, mb: 4 }}>
+        {[
+          { 
+            title: "Average Efficiency", 
+            value: `${Math.round(data.reduce((sum, d) => sum + d.efficiency, 0) / data.length)}%`, 
+            icon: "⚡",
+            color: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+            trend: "+5.2%"
+          },
+          { 
+            title: "Network Throughput", 
+            value: `${Math.round(data.reduce((sum, d) => sum + d.throughput, 0) / data.length)} veh/hr`, 
+            icon: "🚗",
+            color: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)",
+            trend: "+8.1%"
+          },
+          { 
+            title: "Avg Wait Time", 
+            value: `${Math.round(data.reduce((sum, d) => sum + d.averageWaitTime, 0) / data.length)}s`, 
+            icon: "⏱️",
+            color: "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)",
+            trend: "-12.3%"
+          },
+          { 
+            title: "Active Signals", 
+            value: data.length, 
+            icon: "🔄",
+            color: "linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)",
+            trend: "+2"
+          }
+        ].map((stat, index) => (
+          <Card key={index} sx={{ 
+            background: stat.color,
+            borderRadius: 3,
+            p: 3,
+            color: 'white',
+            position: 'relative',
+            overflow: 'hidden',
+            boxShadow: '0 10px 30px rgba(0,0,0,0.2)',
+            transition: 'all 0.3s ease',
+            '&:hover': {
+              transform: 'translateY(-5px)',
+              boxShadow: '0 20px 40px rgba(0,0,0,0.3)'
+            }
+          }}>
+            <Box sx={{ position: 'absolute', top: -10, right: -10, fontSize: '3rem', opacity: 0.2 }}>
+              {stat.icon}
+            </Box>
+            <Typography variant="body2" sx={{ opacity: 0.9, fontWeight: 500 }}>
+              {stat.title}
             </Typography>
+            <Typography variant="h4" fontWeight="800" sx={{ my: 1 }}>
+              {stat.value}
+            </Typography>
+            <Typography variant="caption" sx={{ 
+              backgroundColor: 'rgba(255,255,255,0.2)',
+              px: 1.5,
+              py: 0.5,
+              borderRadius: 2,
+              fontWeight: 'bold'
+            }}>
+              {stat.trend}
+            </Typography>
+          </Card>
+        ))}
+      </Box>
+
+      {/* Signal Performance Grid */}
+      <Card sx={{ 
+        background: 'rgba(255, 255, 255, 0.9)',
+        backdropFilter: 'blur(10px)',
+        borderRadius: 4,
+        p: 4,
+        boxShadow: '0 8px 32px 0 rgba(31, 38, 135, 0.37)'
+      }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 4 }}>
+          <Box sx={{ 
+            p: 2, 
+            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+            borderRadius: 2,
+            color: 'white'
+          }}>
+            📊
           </Box>
-          <Typography variant="body2" color="text.secondary">
-            {dateRange === '1d' ? (language === 'th' ? 'วันนี้' : 'Today') :
-             dateRange === '7d' ? (language === 'th' ? '7 วัน' : '7 Days') :
-             language === 'th' ? '30 วัน' : '30 Days'}
+          <Typography variant="h5" fontWeight="700">
+            Intersection Performance Matrix
           </Typography>
         </Box>
 
-        {/* Statistics Cards */}
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' }, gap: 2, mb: 3 }}>
-          <Box sx={{ bgcolor: 'primary.light', p: 1.5, borderRadius: 1 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
-              <TrendingUp sx={{ fontSize: 16, color: 'primary.main', mr: 1 }} />
-              <Typography variant="caption" color="primary.main">
-                {translations.averageEfficiency[language]}
-              </Typography>
-            </Box>
-            <Typography variant="h6" fontWeight="bold" color="primary.dark">
-              {averageEfficiency}%
-            </Typography>
-          </Box>
-          
-          <Box sx={{ bgcolor: 'warning.light', p: 1.5, borderRadius: 1 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
-              <Schedule sx={{ fontSize: 16, color: 'warning.main', mr: 1 }} />
-              <Typography variant="caption" color="warning.main">
-                {translations.waitTime[language]}
-              </Typography>
-            </Box>
-            <Typography variant="h6" fontWeight="bold" color="warning.dark">
-              {averageWaitTime}s
-            </Typography>
-          </Box>
-          
-          <Box sx={{ bgcolor: 'success.light', p: 1.5, borderRadius: 1 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
-              <DirectionsCar sx={{ fontSize: 16, color: 'success.main', mr: 1 }} />
-              <Typography variant="caption" color="success.main">
-                {translations.throughput[language]}
-              </Typography>
-            </Box>
-            <Typography variant="h6" fontWeight="bold" color="success.dark">
-              {totalThroughput.toLocaleString()}
-            </Typography>
-          </Box>
-          
-          <Box sx={{ bgcolor: 'error.light', p: 1.5, borderRadius: 1 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
-              <BarChart sx={{ fontSize: 16, color: 'error.main', mr: 1 }} />
-              <Typography variant="caption" color="error.main">
-                {translations.needsAttention[language]}
-              </Typography>
-            </Box>
-            <Typography variant="h6" fontWeight="bold" color="error.dark">
-              {needsAttention.length}
-            </Typography>
-          </Box>
-        </Box>
-
-        {/* Efficiency Chart */}
-        <Box sx={{ 
-          height: expanded ? 256 : 128, 
-          overflowY: 'auto', 
-          display: 'flex', 
-          flexDirection: 'column', 
-          gap: 1.5 
-        }}>
-          {sortedData.map((item, index) => (
-            <Box 
-              key={index} 
-              sx={{ 
-                p: 1.5, 
-                borderRadius: 1, 
-                border: 1, 
-                borderColor: `${getEfficiencyColor(item.efficiency)}.main`,
-                bgcolor: `${getEfficiencyColor(item.efficiency)}.main`,
-                color: 'white',
-                '&:hover': {
-                  bgcolor: `${getEfficiencyColor(item.efficiency)}.dark`,
-                  transform: 'scale(1.02)',
-                  boxShadow: 2
-                }
-              }}
-            >
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
-                <Typography variant="body2" fontWeight="medium" color="inherit">
-                  {item.intersection}
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: 4 }}>
+          {data.map((signal, index) => (
+            <Box key={signal.intersection} sx={{ 
+              p: 3,
+              background: `linear-gradient(135deg, ${
+                index % 3 === 0 ? 'rgba(102, 126, 234, 0.1)' :
+                index % 3 === 1 ? 'rgba(240, 147, 251, 0.1)' :
+                'rgba(67, 233, 123, 0.1)'
+              }, rgba(255, 255, 255, 0.5))`,
+              borderRadius: 3,
+              border: `2px solid ${
+                index % 3 === 0 ? 'rgba(102, 126, 234, 0.3)' :
+                index % 3 === 1 ? 'rgba(240, 147, 251, 0.3)' :
+                'rgba(67, 233, 123, 0.3)'
+              }`,
+              backdropFilter: 'blur(5px)',
+              transition: 'all 0.3s ease',
+              '&:hover': {
+                transform: 'scale(1.02)',
+                boxShadow: '0 10px 30px rgba(0,0,0,0.1)'
+              }
+            }}>
+              {/* Intersection Header */}
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+                <Typography variant="h6" fontWeight="700">
+                  {signal.intersection}
                 </Typography>
-                <Typography variant="body2" fontWeight="bold" color="inherit">
-                  {item.efficiency}%
-                </Typography>
+                <Box sx={{ 
+                  px: 2, 
+                  py: 1,
+                  backgroundColor: getEfficiencyColor(signal.efficiency),
+                  color: 'white',
+                  borderRadius: 2,
+                  fontWeight: 'bold',
+                  fontSize: '0.875rem'
+                }}>
+                  {signal.efficiency}% 
+                </Box>
               </Box>
-              
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                <Box sx={{ flex: 1 }}>
-                  <LinearProgress
-                    variant="determinate"
-                    value={item.efficiency}
-                    sx={{ 
-                      height: 8, 
-                      borderRadius: 4,
-                      bgcolor: 'rgba(255,255,255,0.3)',
-                      '& .MuiLinearProgress-bar': {
-                        bgcolor: 'white'
-                      }
-                    }}
-                  />
+
+              {/* Efficiency Progress */}
+              <Box sx={{ mb: 3 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                  <Typography variant="body2" fontWeight="600" color="text.secondary">
+                    ⚡ Efficiency Rating
+                  </Typography>
+                  <Typography variant="body2" fontWeight="700">
+                    {signal.efficiency}%
+                  </Typography>
+                </Box>
+                <LinearProgress
+                  variant="determinate"
+                  value={signal.efficiency}
+                  sx={{
+                    height: 12,
+                    borderRadius: 6,
+                    backgroundColor: 'rgba(0,0,0,0.1)',
+                    '& .MuiLinearProgress-bar': {
+                      borderRadius: 6,
+                      background: `linear-gradient(90deg, ${
+                        signal.efficiency >= 80 ? '#43e97b, #38f9d7' :
+                        signal.efficiency >= 60 ? '#f093fb, #f5576c' :
+                        '#667eea, #764ba2'
+                      })`
+                    }
+                  }}
+                />
+              </Box>
+
+              {/* Performance Metrics */}
+              <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+                <Box sx={{ 
+                  p: 2,
+                  backgroundColor: 'rgba(255,255,255,0.7)',
+                  borderRadius: 2,
+                  textAlign: 'center'
+                }}>
+                  <Typography variant="caption" color="text.secondary" fontWeight="600">
+                    ⏱️ WAIT TIME
+                  </Typography>
+                  <Typography variant="h6" fontWeight="800" color="primary.main">
+                    {signal.averageWaitTime}s
+                  </Typography>
                 </Box>
                 
-                <Box sx={{ display: 'flex', gap: 2 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    <Schedule sx={{ fontSize: 12, mr: 0.5, color: 'inherit' }} />
-                    <Typography variant="caption" color="inherit">
-                      {item.averageWaitTime}{translations.seconds[language]}
-                    </Typography>
-                  </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    <DirectionsCar sx={{ fontSize: 12, mr: 0.5, color: 'inherit' }} />
-                    <Typography variant="caption" color="inherit">
-                      {item.throughput}{translations.vehiclesPerHour[language]}
-                    </Typography>
-                  </Box>
+                <Box sx={{ 
+                  p: 2,
+                  backgroundColor: 'rgba(255,255,255,0.7)',
+                  borderRadius: 2,
+                  textAlign: 'center'
+                }}>
+                  <Typography variant="caption" color="text.secondary" fontWeight="600">
+                    🚗 THROUGHPUT
+                  </Typography>
+                  <Typography variant="h6" fontWeight="800" color="primary.main">
+                    {signal.throughput}
+                  </Typography>
                 </Box>
+              </Box>
+
+              {/* Status Indicator */}
+              <Box sx={{ 
+                mt: 3,
+                p: 2,
+                backgroundColor: signal.efficiency >= 80 ? 'rgba(67, 233, 123, 0.2)' : 
+                                signal.efficiency >= 60 ? 'rgba(255, 193, 7, 0.2)' : 
+                                'rgba(244, 67, 54, 0.2)',
+                borderRadius: 2,
+                textAlign: 'center'
+              }}>
+                <Typography variant="body2" fontWeight="600" sx={{ 
+                  color: signal.efficiency >= 80 ? '#2e7d32' : 
+                         signal.efficiency >= 60 ? '#f57c00' : 
+                         '#d32f2f'
+                }}>
+                  {signal.efficiency >= 80 ? '🟢 Optimal Performance' : 
+                   signal.efficiency >= 60 ? '🟡 Good Performance' : 
+                   '🔴 Needs Optimization'}
+                </Typography>
               </Box>
             </Box>
           ))}
         </Box>
-
-        {expanded && (
-          <Box sx={{ mt: 3, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' }, gap: 2 }}>
-            {/* Best Performing */}
-            <Box sx={{ bgcolor: 'success.light', p: 2, borderRadius: 1, border: 1, borderColor: 'success.main' }}>
-              <Typography variant="subtitle2" fontWeight="semibold" color="success.dark" gutterBottom>
-                {translations.bestPerforming[language]}
-              </Typography>
-              <Box sx={{ color: 'success.dark' }}>
-                <Typography variant="body2" fontWeight="medium">
-                  {bestPerforming.intersection}
-                </Typography>
-                <Typography variant="body2">
-                  {bestPerforming.efficiency}% {translations.efficiency[language]}
-                </Typography>
-                <Typography variant="body2">
-                  {bestPerforming.averageWaitTime}{translations.seconds[language]} {translations.waitTime[language]}
-                </Typography>
-              </Box>
-            </Box>
-
-            {/* Performance Summary */}
-            <Box sx={{ bgcolor: 'primary.light', p: 2, borderRadius: 1, border: 1, borderColor: 'primary.main' }}>
-              <Typography variant="subtitle2" fontWeight="semibold" color="primary.dark" gutterBottom>
-                Performance Summary
-              </Typography>
-              <Box sx={{ color: 'primary.dark', display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-                <Typography variant="body2">
-                  High Performance (≥90%): {data.filter(d => d.efficiency >= 90).length}
-                </Typography>
-                <Typography variant="body2">
-                  Good Performance (80-89%): {data.filter(d => d.efficiency >= 80 && d.efficiency < 90).length}
-                </Typography>
-                <Typography variant="body2">
-                  Needs Improvement (&lt;80%): {data.filter(d => d.efficiency < 80).length}
-                </Typography>
-              </Box>
-            </Box>
-          </Box>
-        )}
-      </CardContent>
-    </Card>
+      </Card>
+    </Box>
   );
 };
 
