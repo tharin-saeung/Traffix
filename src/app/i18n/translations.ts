@@ -20,6 +20,10 @@ const translations = {
     traffic: {
       th: 'แผนที่จราจร',
       en: 'Traffic Map'
+    },
+    analytics: {
+      th: 'วิเคราะห์ข้อมูล',
+      en: 'Analytics'
     }
   },
   feed: {

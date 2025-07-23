@@ -3,7 +3,7 @@ import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
-import { House, Map, Menu, LogOut } from 'lucide-react';
+import { House, Map, Menu, LogOut, BarChart3 } from 'lucide-react';
 import translations from '../../i18n/translations';
 
 interface SidebarProps {
@@ -37,6 +37,12 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, collapsed = 
   };
 
   const scrollToSection = (sectionId: string, tabName: string) => {
+    if (tabName === 'ANALYTICS') {
+      // Navigate to analytics page
+      router.push('/analytics');
+      return;
+    }
+    
     setActiveTab(tabName); // Set active tab immediately
     
     const element = document.getElementById(sectionId);
@@ -87,6 +93,12 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, collapsed = 
       icon: Map,
       label: translations.nav.traffic[language],
       sectionId: 'traffic-section'
+    },
+    {
+      id: 'ANALYTICS',
+      icon: BarChart3,
+      label: translations.nav.analytics[language],
+      sectionId: 'analytics-page'
     }
   ];
 
