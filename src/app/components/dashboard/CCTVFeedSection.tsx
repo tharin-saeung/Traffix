@@ -27,7 +27,50 @@ const CCTVFeedSection: React.FC<CCTVFeedSectionProps> = ({
   onCameraLocationsUpdate
 }) => {
   const { language } = useLanguage();
-  const [cameras, setCameras] = useState<CCTVCamera[]>([]);
+  
+  // Default cameras to show on initialization
+  const getDefaultCameras = (): CCTVCamera[] => [
+    {
+      id: 'default-001',
+      title: `${language === 'th' ? 'กล้องวงจรปิด' : 'CCTV'} North Sathon`,
+      location: 'North Sathon',
+      status: 'online' as const
+    },
+    {
+      id: 'default-002',
+      title: `${language === 'th' ? 'กล้องวงจรปิด' : 'CCTV'} South Sathon`,
+      location: 'South Sathon',
+      status: 'online' as const
+    },
+    {
+      id: 'default-003',
+      title: `${language === 'th' ? 'กล้องวงจรปิด' : 'CCTV'} Naradhiwas - Silom`,
+      location: 'Naradhiwas - Silom',
+      status: 'online' as const
+    },
+    {
+      id: 'default-004',
+      title: `${language === 'th' ? 'กล้องวงจรปิด' : 'CCTV'} Naradhiwas - Chan`,
+      location: 'Naradhiwas - Chan',
+      status: 'online' as const
+    }
+  ];
+
+  const [cameras, setCameras] = useState<CCTVCamera[]>(getDefaultCameras());
+
+  // Update camera titles when language changes
+  React.useEffect(() => {
+    setCameras(prev => prev.map(camera => {
+      // Only update default cameras, leave user-added cameras unchanged
+      if (camera.id.startsWith('default-')) {
+        return {
+          ...camera,
+          title: `${language === 'th' ? 'กล้องวงจรปิด' : 'CCTV'} ${camera.location}`
+        };
+      }
+      return camera;
+    }));
+  }, [language]);
 
   // Effect to handle adding camera from map
   React.useEffect(() => {

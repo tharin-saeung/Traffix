@@ -8,14 +8,12 @@ import { StatusIndicator } from './StatusIndicator';
 interface TrafficSignalItemProps {
   name: string;
   status: 'green' | 'yellow' | 'red' | 'flashing' | 'offline';
-  onClick?: () => void;
   className?: string;
 }
 
 export const TrafficSignalItem: React.FC<TrafficSignalItemProps> = ({
   name,
   status,
-  onClick,
   className = '',
 }) => {
   const statusMap = {
@@ -36,8 +34,7 @@ export const TrafficSignalItem: React.FC<TrafficSignalItemProps> = ({
 
   return (
     <div 
-      className={`bg-white rounded-lg p-4 flex items-center justify-between shadow-sm hover:shadow-md transition-shadow cursor-pointer ${className}`}
-      onClick={onClick}
+      className={`bg-white rounded-lg p-4 flex items-center justify-between shadow-sm hover:shadow-md transition-shadow ${className}`}
     >
       <span className="text-sm lg:text-base font-semibold text-gray-900 truncate mr-3">
         {name}

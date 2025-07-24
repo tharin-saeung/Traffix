@@ -43,7 +43,7 @@ export const StatusIndicator: React.FC<StatusIndicatorProps> = ({
   return (
     <div className={`flex items-center gap-2 ${className}`}>
       {showText && (
-        <span className="text-sm text-gray-700 font-semibold uppercase tracking-wide">
+        <span className="text-md text-gray-700 font-semibold uppercase">
           {displayText}
         </span>
       )}

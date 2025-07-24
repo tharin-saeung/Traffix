@@ -40,11 +40,11 @@ export const VideoWall: React.FC<VideoWallProps> = ({
   const lastUpdateTime = useRef<number>(0);
   const [isDragging, setIsDragging] = useState(false);
 
-  // Helper function to get mockup image path from location
-  const getMockupImagePath = (originalLocation?: string) => {
+  // Helper function to get mockup video path from location
+  const getMockupVideoPath = (originalLocation?: string) => {
     if (!originalLocation) return null;
-    // Convert location to match image filename format
-    return `/${originalLocation}.png`;
+    // Convert location to match video filename format
+    return `/${originalLocation}.mov`;
   };
   const [dragInfo, setDragInfo] = useState<{
     type: 'horizontal' | 'vertical';
@@ -267,7 +267,7 @@ export const VideoWall: React.FC<VideoWallProps> = ({
         if (cellWidth === 0) continue;
 
         const item = items[itemIndex];
-        const imagePath = getMockupImagePath(item.originalLocation || item.location);
+        const videoPath = getMockupVideoPath(item.originalLocation || item.location);
         
         // Calculate left position - center single camera in bottom row for 3-camera layout
         let leftPosition = colOffset;
@@ -291,14 +291,17 @@ export const VideoWall: React.FC<VideoWallProps> = ({
           >
             {/* Camera feed content */}
             <div className="w-full h-full bg-gray-800 flex items-center justify-center rounded overflow-hidden relative">
-              {/* Mockup image or placeholder */}
-              {imagePath ? (
-                <img
-                  src={imagePath}
-                  alt={item.title}
+              {/* Mockup video or placeholder */}
+              {videoPath ? (
+                <video
+                  src={videoPath}
                   className="w-full h-full object-cover"
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
                   onError={(e) => {
-                    // Fallback to placeholder if image fails to load
+                    // Fallback to placeholder if video fails to load
                     e.currentTarget.style.display = 'none';
                   }}
                 />
@@ -307,8 +310,8 @@ export const VideoWall: React.FC<VideoWallProps> = ({
               {/* Gradient overlay */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent z-10" />
               
-              {/* Fallback placeholder when no image or image fails */}
-              {!imagePath && (
+              {/* Fallback placeholder when no video or video fails */}
+              {!videoPath && (
                 <div className="text-white text-center z-20">
                   <Camera className="w-6 h-6 mx-auto mb-2 text-gray-400" />
                   <p className="text-sm font-medium">{item.title}</p>

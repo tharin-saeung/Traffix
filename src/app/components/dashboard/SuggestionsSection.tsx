@@ -1,127 +1,177 @@
 "use client";
-import React, { useState, useEffect } from 'react';
-import { Clock } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
 import { FaLightbulb } from "react-icons/fa";
 import { useLanguage } from '../../context/LanguageContext';
 import translations from '../../i18n/translations';
-import { Card, SectionHeader, SuggestionCard } from '../ui';
-import { BANGKOK_STREETS, getTranslatedIntersection } from '../../data/dashboard-data';
+import { Card, SectionHeader } from '../ui';
+import { getTranslatedIntersection } from '../../data/dashboard-data';
 
-interface Suggestion {
-  id: string;
-  type: 'signal-timing';
+interface SquareSuggestionCardProps {
+  intersection: string;
+  time: number;
+  direction: number;
   priority: 'low' | 'medium' | 'high' | 'critical';
-  intersection?: string;
-  template: {
-    th: string;
-    en: string;
-  };
-  data?: {
-    suggestedTime?: number;
-    trafficLevel?: string;
-  };
+  isActive: boolean; // Green if active, red if not
+  isWarning: boolean; // Yellow warning state when time <= 5
+}
+
+const SquareSuggestionCard: React.FC<SquareSuggestionCardProps> = ({
+  intersection,
+  time,
+  direction,
+  isActive,
+  isWarning,
+}) => {
+  // Determine card state and styling
+  let cardClasses, numberClasses, timeClasses;
+  
+  if (isActive && isWarning) {
+    // Yellow warning state (active but time <= 5)
+    cardClasses = 'border-yellow-300 bg-gradient-to-br from-yellow-100 to-yellow-200';
+    numberClasses = 'bg-gradient-to-br from-yellow-500 to-yellow-600';
+    timeClasses = 'text-yellow-700';
+  } else if (isActive) {
+    // Green active state
+    cardClasses = 'border-green-300 bg-gradient-to-br from-green-100 to-green-200';
+    numberClasses = 'bg-gradient-to-br from-green-500 to-green-600';
+    timeClasses = 'text-green-700';
+  } else {
+    // Red inactive state
+    cardClasses = 'border-red-300 bg-gradient-to-br from-red-100 to-red-200';
+    numberClasses = 'bg-gradient-to-br from-red-500 to-red-600';
+    timeClasses = 'text-red-700';
+  }
+
+  return (
+    <div className={`relative aspect-square rounded-xl p-4 border-2 ${cardClasses} shadow-md hover:shadow-lg transition-all transform hover:scale-105`}>
+      {/* Direction number */}
+      <div className="text-center mb-3">
+        <div className={`inline-flex items-center justify-center w-10 h-10 ${numberClasses} text-white rounded-full text-2xl font-bold shadow-md`}>
+          {direction}
+        </div>
+      </div>
+      
+      {/* Time display */}
+      <div className="text-center mb-3">
+        <div className={`text-4xl font-black ${timeClasses} leading-none`}>{time}</div>
+        <div className="text-sm text-gray-600 font-medium">วินาที</div>
+      </div>
+      
+      {/* Intersection name */}
+      <div className="text-center">
+        <div className="text-md text-gray-800 font-semibold truncate px-1" title={intersection}>
+          {intersection}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+interface SuggestionCard {
+  id: string;
+  intersection: string;
+  direction: number;
+  time: number;
+  priority: 'low' | 'medium' | 'high' | 'critical';
 }
 
 interface SuggestionsSectionProps {
-  selectedIntersection?: string;
   trafficData?: Record<string, unknown>;
 }
 
 const SuggestionSection: React.FC<SuggestionsSectionProps> = ({ 
-  selectedIntersection,
   // trafficData = {},
 }) => {
   const { language } = useLanguage();
-  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
-
-  // Template suggestions based on intersection data
-  const suggestionTemplates: Suggestion[] = React.useMemo(() => [
+  
+  // Fixed 3 cards with initial times
+  const [suggestions, setSuggestions] = useState<SuggestionCard[]>([
     {
-      id: 'optimize-timing',
-      type: 'signal-timing',
-      priority: 'medium',
-      template: {
-        th: 'พิจารณาปรับเวลาสัญญาณไฟจราจรที่ {intersection} แนะนำให้เปิดไฟเขียว {suggestedTime} วินาที',
-        en: 'Consider adjusting traffic signal timing at {intersection}. Recommended green light duration: {suggestedTime} seconds'
-      }
+      id: 'card-1',
+      intersection: "North Sathon",
+      direction: 1,
+      time: Math.floor(Math.random() * 60) + 30,
+      priority: 'medium'
+    },
+    {
+      id: 'card-2', 
+      intersection: "South Sathon",
+      direction: 2,
+      time: Math.floor(Math.random() * 60) + 30,
+      priority: 'medium'
+    },
+    {
+      id: 'card-3',
+      intersection: "Naradhiwas - Silom", 
+      direction: 3,
+      time: Math.floor(Math.random() * 60) + 30,
+      priority: 'medium'
+    },
+    {
+      id: 'card-4',
+      intersection: "Naradhiwas - Chan", 
+      direction: 4,
+      time: Math.floor(Math.random() * 60) + 30,
+      priority: 'medium'
     }
-  ], []);
+  ]);
+  
+  const [activeIndex, setActiveIndex] = useState(0); // Index of the currently active (green) card
+  const activeIndexRef = useRef(0); // Ref to track active index without causing re-renders
 
-  // Generate suggestions based on current data
+  // Update ref when activeIndex changes
   useEffect(() => {
-    const generateSuggestions = () => {
-      const newSuggestions: Suggestion[] = [];
-      
-      // Always show multiple intersections with signal timing suggestions
-      const numberOfSuggestions = selectedIntersection ? 3 : 6; // Show more when no specific intersection selected
-      
-      if (!selectedIntersection) {
-        // Show suggestions for multiple random intersections
-        const shuffledStreets = [...BANGKOK_STREETS].sort(() => Math.random() - 0.5);
-        const selectedStreets = shuffledStreets.slice(0, numberOfSuggestions);
+    activeIndexRef.current = activeIndex;
+  }, [activeIndex]);
+
+  // Timer effect - decrements time every second
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setSuggestions(prev => {
+        const currentActiveIndex = activeIndexRef.current;
         
-        selectedStreets.forEach((street, index) => {
-          const template = suggestionTemplates[0]; // Use the single template
-          newSuggestions.push({
-            ...template,
-            id: `general-${street.name}-${Date.now()}-${index}`,
-            intersection: street.name,
-            data: { 
-              suggestedTime: Math.floor(Math.random() * 60) + 30, // 30-90 seconds
-              trafficLevel: ['light', 'moderate', 'heavy'][Math.floor(Math.random() * 3)]
+        // Create completely new array and objects to ensure React detects changes
+        const newSuggestions = prev.map((suggestion, index) => {
+          if (index === currentActiveIndex) {
+            if (suggestion.time > 0) {
+              // Decrement time for active card - create new object
+              const newTime = suggestion.time - 1;
+              return { ...suggestion, time: newTime };
+            } else {
+              // Time reached 0, this card will be moved
+              return { ...suggestion, time: Math.floor(Math.random() * 60) + 30 };
             }
-          });
+          }
+          return suggestion; // Return unchanged
         });
-      } else {
-        // Show suggestions only for the selected intersection (don't add more when clicked)
-        for (let i = 0; i < numberOfSuggestions; i++) {
-          const template = suggestionTemplates[0]; // Use the single template
-          newSuggestions.push({
-            ...template,
-            id: `${selectedIntersection}-${template.id}-${Date.now()}-${i}`,
-            intersection: selectedIntersection,
-            data: { 
-              suggestedTime: Math.floor(Math.random() * 60) + 30, // 30-90 seconds
-              trafficLevel: ['light', 'moderate', 'heavy'][Math.floor(Math.random() * 3)]
-            }
-          });
+        
+        // If active card timed out, move it to the end
+        const activeCard = newSuggestions[currentActiveIndex];
+        if (prev[currentActiveIndex].time <= 0) {
+          // Remove the completed card from current position and add it to the end
+          const reorderedSuggestions = [
+            ...newSuggestions.slice(0, currentActiveIndex),
+            ...newSuggestions.slice(currentActiveIndex + 1),
+            activeCard
+          ];
+          
+          // Active index stays the same (now points to the next card that moved up)
+          // If we were at the last position, wrap to 0
+          if (currentActiveIndex >= reorderedSuggestions.length - 1) {
+            setActiveIndex(0);
+          }
+          
+          return reorderedSuggestions;
         }
-      }
-      
-      setSuggestions(newSuggestions);
+        
+        return newSuggestions;
+      });
+    }, 1000); // Update every second
+
+    return () => {
+      clearInterval(timer);
     };
-
-    generateSuggestions();
-    
-    // Only refresh suggestions every 60 seconds to prevent too frequent updates
-    const interval = setInterval(generateSuggestions, 60000);
-    return () => clearInterval(interval);
-  }, [selectedIntersection, suggestionTemplates]);
-
-  // Helper function to render appropriate icon
-  const renderIcon = () => {
-    return <Clock className="w-4 h-4" />;
-  };
-
-  // Fill template with actual data
-  const fillTemplate = (suggestion: Suggestion): string => {
-    let text = suggestion.template[language];
-    
-    if (suggestion.intersection) {
-      const translatedIntersection = getTranslatedIntersection(suggestion.intersection, language);
-      text = text.replace('{intersection}', translatedIntersection);
-    }
-    
-    if (suggestion.data?.suggestedTime) {
-      text = text.replace('{suggestedTime}', suggestion.data.suggestedTime.toString());
-    }
-    
-    return text;
-  };
-
-  const handleDismiss = (suggestionId: string) => {
-    setSuggestions(prev => prev.filter(s => s.id !== suggestionId));
-  };
+  }, []); // No dependencies to prevent timer recreation
 
   return (
     <Card variant="blue" border>
@@ -130,29 +180,18 @@ const SuggestionSection: React.FC<SuggestionsSectionProps> = ({
         icon={<FaLightbulb className="w-6 h-6 text-blue-600" />}
         variant="blue"
       />
-      <div className="space-y-4">
-        {suggestions.length === 0 ? (
-          <div className="bg-white rounded-lg p-4 lg:p-5 text-base shadow-sm border border-blue-100">
-            <div className="flex items-center justify-center gap-4 text-gray-500">
-              <Clock className="w-4 h-4" />
-              <p className="font-medium">
-                {language === 'th' ? 'ไม่มีข้อเสนอแนะในขณะนี้' : 'No suggestions at this time'}
-              </p>
-            </div>
-          </div>
-        ) : (
-          suggestions.map((suggestion) => (
-            <SuggestionCard
-              key={suggestion.id}
-              text={fillTemplate(suggestion)}
-              icon={renderIcon()}
-              priority={suggestion.priority}
-              onDismiss={() => handleDismiss(suggestion.id)}
-              onClick={undefined}
-              dismissible={true}
-            />
-          ))
-        )}
+      <div className="grid grid-cols-4 gap-4">
+        {suggestions.map((suggestion, index) => (
+          <SquareSuggestionCard
+            key={suggestion.id}
+            intersection={getTranslatedIntersection(suggestion.intersection, language)}
+            time={suggestion.time}
+            direction={suggestion.direction}
+            priority={suggestion.priority}
+            isActive={index === activeIndex}
+            isWarning={index === activeIndex && suggestion.time <= 5}
+          />
+        ))}
       </div>
     </Card>
   );

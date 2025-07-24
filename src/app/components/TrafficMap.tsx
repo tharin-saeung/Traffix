@@ -30,8 +30,8 @@ interface OverlayWithDiv extends google.maps.OverlayView {
 
 export default function TrafficMap({ 
   apiKey = GOOGLE_MAPS_API_KEY, 
-  center = { lat: 13.7215, lng: 100.5305 }, 
-  zoom = 17.35, 
+  center = { lat: 13.7218, lng: 100.5302 }, 
+  zoom = 18, 
   style,
   selectedStreet,
   onAddCamera

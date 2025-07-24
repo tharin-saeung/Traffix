@@ -4,7 +4,10 @@ import translations from "../i18n/translations";
 // Sathorn intersections from Wikipedia
 // https://th.wikipedia.org/wiki/รายชื่อทางแยกในเขตสาทร
 export const BANGKOK_STREETS = [
-  { name: "Sathon - Naradhiwas", lat: 13.7225, lng: 100.53 },
+  { name: "North Sathon", lat: 13.7219, lng: 100.5297 },
+  { name: "South Sathon", lat: 13.7219, lng: 100.5307 },
+  { name: "Naradhiwas - Silom", lat: 13.7224, lng: 100.5302 },
+  { name: "Naradhiwas - Chan", lat: 13.7214, lng: 100.5303 },
   { name: "Sathon - Surasak", lat: 13.719, lng: 100.5198 },
   { name: "Saint Louis", lat: 13.7205, lng: 100.5261 },
   { name: "Sathon - Convent", lat: 13.7236, lng: 100.5352 },
@@ -16,7 +19,10 @@ export const BANGKOK_STREETS = [
 ];
 
 export const getStreetOptions = () => [
-  "Sathon - Naradhiwas",
+  "North Sathon",
+  "South Sathon",
+  "Naradhiwas - Silom",
+  "Naradhiwas - Chan",
   "Sathon - Surasak",
   "Saint Louis",
   "Sathon - Convent",

@@ -7,6 +7,7 @@ import { useAuth } from "../context/AuthContext";
 import config from "../config";
 import { useData } from "../hooks/useData";
 // import { useTimers } from "../hooks/useTimers";
+import { FaCar } from "react-icons/fa6";
 
 // Import refactored components
 import Sidebar from "../components/dashboard/Sidebar";
@@ -22,11 +23,10 @@ import { getMockCCTVFeeds } from "../data/dashboard-data";
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState('HOME');
   const [selectedStreet, setSelectedStreet] = useState<string>("");
-  const [selectedIntersectionForSuggestions, setSelectedIntersectionForSuggestions] = useState<string>("");
   const [addCameraFromMap, setAddCameraFromMap] = useState<string>("");
-  const [cameraLocations, setCameraLocations] = useState<string[]>([]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true); // Collapsed by default
   const [mapWidth, setMapWidth] = useState(40); // Map takes 60% width by default
+  const [showTrafficSignalPopup, setShowTrafficSignalPopup] = useState(false);
   const { language } = useLanguage();
   const { isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
@@ -62,21 +62,11 @@ export default function DashboardPage() {
     setSelectedStreet(streetName);
   };
 
-  const handleIntersectionClick = (intersectionName: string) => {
-    setSelectedIntersectionForSuggestions(intersectionName);
-    // You could also scroll to map or focus on the intersection here
-  };
-
   const handleAddCamera = (intersectionName: string) => {
     setAddCameraFromMap(intersectionName);
     // Clear the trigger after a short delay
     setTimeout(() => setAddCameraFromMap(""), 100);
   };
-
-  // Handle camera location updates from CCTV section
-  const handleCameraLocationsUpdate = useCallback((locations: string[]) => {
-    setCameraLocations(locations);
-  }, []);
 
   // Handle resizing between map and CCTV sections
   const handleResize = useCallback((newMapWidth: number) => {
@@ -156,27 +146,15 @@ export default function DashboardPage() {
                   mockupFeeds={getMockCCTVFeeds(language)}
                   onAddCamera={handleAddCamera}
                   addCameraFromMap={addCameraFromMap}
-                  onCameraLocationsUpdate={handleCameraLocationsUpdate}
                 />
               </div>
 
-              {/* Bottom Section - Suggestions and Signal Status horizontally arranged */}
-              <div className="h-[45%] flex gap-4 p-4">
-                {/* Suggestions Section */}
-                <div className="flex-1 rounded-lg flex flex-col overflow-hidden">
+              {/* Bottom Section - Suggestions Section (Full Width) */}
+              <div className="h-[35%] p-4">
+                <div className="h-full rounded-lg flex flex-col overflow-hidden">
                   <div className="flex-1 overflow-y-auto">
                     <SuggestionsSection 
-                      selectedIntersection={selectedIntersectionForSuggestions}
                       trafficData={data as unknown as Record<string, unknown> | undefined}
-                    />
-                  </div>
-                </div>
-
-                {/* Signal Status Section */}
-                <div className="flex-1 rounded-lg flex flex-col overflow-hidden">
-                  <div className="flex-1 overflow-y-auto">
-                    <SignalStatusSection 
-                      onIntersectionClick={handleIntersectionClick}
                     />
                   </div>
                 </div>
@@ -211,12 +189,23 @@ export default function DashboardPage() {
         
           {/* Map Section - Right Side */}
           <div 
-            className="flex-1 min-h-0">
+            className="flex-1 min-h-0 relative">
             <MapSection 
               selectedStreet={selectedStreet}
               handleStreetSelect={handleStreetSelect}
               onAddCamera={handleAddCamera}
             />
+            
+            {/* Traffic Signal Button */}
+            <button
+              onClick={() => setShowTrafficSignalPopup(true)}
+              className="absolute bottom-6 right-16 w-14 h-14 bg-green-500 hover:bg-green-600 border-4 rounded-full flex items-center justify-center shadow-lg transition-colors z-10 cursor-pointer"
+              title={language === 'th' ? 'แสดงข้อมูลจราจร' : 'Show Traffic Data'}
+            >
+              <FaCar 
+                size={21}
+              />
+            </button>
           </div>
         </div>
       </div>
@@ -233,8 +222,30 @@ export default function DashboardPage() {
       </div>
       */}
       
-      {/* Language Toggle Button */}
-      <LanguageToggle />
+      {/* Language Toggle Button - Hidden for now */}
+      {/* <LanguageToggle /> */}
+      
+      {/* Traffic Signal Popup */}
+      {showTrafficSignalPopup && (
+        <div className="absolute bottom-20 right-4 z-50">
+          <div className="bg-white rounded-lg px-6 pt-4 pb-6 w-96 max-h-96 overflow-y-auto shadow-2xl border border-gray-200">
+            <div className="flex justify-between items-center mb-4">
+              <div className="flex items-center gap-2">
+                <h2 className="text-lg font-bold text-gray-800">
+                  {language === 'th' ? 'ข้อมูลจราจร' : 'Traffic Data'}
+                </h2>
+              </div>
+              <button
+                onClick={() => setShowTrafficSignalPopup(false)}
+                className="text-gray-500 hover:text-gray-700 text-xl font-bold w-6 h-6 flex items-center justify-center cursor-pointer"
+              >
+                ×
+              </button>
+            </div>
+            <SignalStatusSection />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

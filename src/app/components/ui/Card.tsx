@@ -34,7 +34,7 @@ export const Card: React.FC<CardProps> = ({
   
   const paddingClasses = {
     none: "",
-    sm: "p-3 lg:p-4",
+    sm: "px-3 lg:px-4 py-2 lg:px-3",
     md: "p-4 lg:p-5",
     lg: "p-5 lg:p-6",
   };

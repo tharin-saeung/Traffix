@@ -58,9 +58,21 @@ const translations = {
         th: 'เลือกทางแยก',
         en: 'Select Intersection'
       },
-      'Sathon - Naradhiwas': {
-        th: 'สาทร - นราธิวาส',
-        en: 'Sathon - Naradhiwas'
+      'North Sathon': {
+        th: 'สาทรเหนือ',
+        en: 'North Sathon'
+      },
+      'South Sathon': {
+        th: 'สาทรใต้',
+        en: 'South Sathon'
+      },
+      'Naradhiwas - Silom': {
+        th: 'นราธิวาส - สีลม',
+        en: 'Naradhiwas - Silom'
+      },
+      'Naradhiwas - Chan': {
+        th: 'นราธิวาส - จันทน์',
+        en: 'Naradhiwas - Chan'
       },
       'Sathon - Surasak': {
         th: 'สาทร - สุรศักดิ์',
@@ -172,9 +184,21 @@ const translations = {
       }
     },
     intersections: {
-      'Sathon - Naradhiwas': {
-        th: 'สาทร - นราธิวาส',
-        en: 'Sathon - Naradhiwas'
+      'North Sathon': {
+        th: 'สาทรเหนือ',
+        en: 'North Sathon'
+      },
+      'South Sathon': {
+        th: 'สาทรใต้',
+        en: 'South Sathon'
+      },
+      'Naradhiwas - Silom': {
+        th: 'นราธิวาส - สีลม',
+        en: 'Naradhiwas - Silom'
+      },
+      'Naradhiwas - Chan': {
+        th: 'นราธิวาส - จันทน์',
+        en: 'Naradhiwas - Chan'
       },
       'Saint Louis': {
         th: 'เซนต์หลุยส์',
