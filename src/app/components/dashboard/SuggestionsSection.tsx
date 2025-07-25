@@ -4,10 +4,14 @@ import { FaLightbulb } from "react-icons/fa";
 import { useLanguage } from '../../context/LanguageContext';
 import translations from '../../i18n/translations';
 import { Card, SectionHeader } from '../ui';
-import { getTranslatedIntersection } from '../../data/dashboard-data';
+import { 
+  getTrafficSignalsOrderedByStatus, 
+  getTranslatedSignalName,
+  type TrafficSignal 
+} from '../../data/traffic-signals';
 
 interface SquareSuggestionCardProps {
-  intersection: string;
+  signalName: string;
   time: number;
   direction: number;
   priority: 'low' | 'medium' | 'high' | 'critical';
@@ -16,7 +20,7 @@ interface SquareSuggestionCardProps {
 }
 
 const SquareSuggestionCard: React.FC<SquareSuggestionCardProps> = ({
-  intersection,
+  signalName,
   time,
   direction,
   isActive,
@@ -42,25 +46,36 @@ const SquareSuggestionCard: React.FC<SquareSuggestionCardProps> = ({
     timeClasses = 'text-red-700';
   }
 
+  // Format signal name with specific line breaks
+  const formatSignalName = (name: string) => {
+    // Special case for "นราธิวาส - สีลม สาทรเหนือ" - break after "สีลม"
+    if (name.includes('นราธิวาส - สีลม สาทรเหนือ')) {
+      return name.replace('นราธิวาส - สีลม สาทรเหนือ', 'นราธิวาส - สีลม\nสาทรเหนือ');
+    }
+    return name;
+  };
+
+  const formattedName = formatSignalName(signalName);
+
   return (
-    <div className={`relative aspect-square rounded-xl p-4 border-2 ${cardClasses} shadow-md hover:shadow-lg transition-all transform hover:scale-105`}>
+    <div className={`relative rounded-xl p-4 border-2 ${cardClasses} shadow-md hover:shadow-lg transition-all transform hover:scale-105 flex flex-col h-45`}>
       {/* Direction number */}
-      <div className="text-center mb-3">
+      <div className="text-center mb-2">
         <div className={`inline-flex items-center justify-center w-10 h-10 ${numberClasses} text-white rounded-full text-2xl font-bold shadow-md`}>
           {direction}
         </div>
       </div>
       
       {/* Time display */}
-      <div className="text-center mb-3">
-        <div className={`text-4xl font-black ${timeClasses} leading-none`}>{time}</div>
+      <div className="text-center mb-2 flex-shrink-0">
+        <div className={`text-3xl font-black ${timeClasses} leading-none`}>{time}</div>
         <div className="text-sm text-gray-600 font-medium">วินาที</div>
       </div>
       
-      {/* Intersection name */}
-      <div className="text-center">
-        <div className="text-md text-gray-800 font-semibold truncate px-1" title={intersection}>
-          {intersection}
+      {/* Intersection name - takes remaining space */}
+      <div className="text-center flex-1 flex items-center justify-center">
+        <div className="text-sm text-gray-800 font-semibold px-1 leading-tight whitespace-pre-line" title={signalName}>
+          {formattedName}
         </div>
       </div>
     </div>
@@ -69,7 +84,11 @@ const SquareSuggestionCard: React.FC<SquareSuggestionCardProps> = ({
 
 interface SuggestionCard {
   id: string;
-  intersection: string;
+  signalId: number;
+  signalName: {
+    th: string;
+    en: string;
+  };
   direction: number;
   time: number;
   priority: 'low' | 'medium' | 'high' | 'critical';
@@ -84,37 +103,20 @@ const SuggestionSection: React.FC<SuggestionsSectionProps> = ({
 }) => {
   const { language } = useLanguage();
   
-  // Fixed 3 cards with initial times
-  const [suggestions, setSuggestions] = useState<SuggestionCard[]>([
-    {
-      id: 'card-1',
-      intersection: "North Sathon",
-      direction: 1,
+  // Get traffic signals ordered by status (highest traffic first)
+  const orderedSignals = getTrafficSignalsOrderedByStatus().slice(0, 4); // Take top 4
+  
+  // Initialize suggestions with real traffic signal data
+  const [suggestions, setSuggestions] = useState<SuggestionCard[]>(
+    orderedSignals.map((signal) => ({
+      id: `card-${signal.id}`,
+      signalId: signal.id,
+      signalName: signal.name,
+      direction: signal.direction,
       time: Math.floor(Math.random() * 60) + 30,
-      priority: 'medium'
-    },
-    {
-      id: 'card-2', 
-      intersection: "South Sathon",
-      direction: 2,
-      time: Math.floor(Math.random() * 60) + 30,
-      priority: 'medium'
-    },
-    {
-      id: 'card-3',
-      intersection: "Naradhiwas - Silom", 
-      direction: 3,
-      time: Math.floor(Math.random() * 60) + 30,
-      priority: 'medium'
-    },
-    {
-      id: 'card-4',
-      intersection: "Naradhiwas - Chan", 
-      direction: 4,
-      time: Math.floor(Math.random() * 60) + 30,
-      priority: 'medium'
-    }
-  ]);
+      priority: signal.priority
+    }))
+  );
   
   const [activeIndex, setActiveIndex] = useState(0); // Index of the currently active (green) card
   const activeIndexRef = useRef(0); // Ref to track active index without causing re-renders
@@ -184,7 +186,10 @@ const SuggestionSection: React.FC<SuggestionsSectionProps> = ({
         {suggestions.map((suggestion, index) => (
           <SquareSuggestionCard
             key={suggestion.id}
-            intersection={getTranslatedIntersection(suggestion.intersection, language)}
+            signalName={getTranslatedSignalName(
+              { name: suggestion.signalName } as TrafficSignal, 
+              language
+            )}
             time={suggestion.time}
             direction={suggestion.direction}
             priority={suggestion.priority}
