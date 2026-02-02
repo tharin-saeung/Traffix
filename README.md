@@ -15,11 +15,6 @@ Traffix is traffic dashboard with real-time monitoring and AI powered suggession
 
 ![Dashboard Preview](./public/dashboard-preview.png)
 
-## Live Demo
-
-- **Website**: [bangkok-traffix.vercel.app](https://bangkok-traffix.vercel.app)
-- **Login**: admin@bkk.go.th / admin123
-
 ## Quick Start
 
 ### 1. Install
